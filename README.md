@@ -1,12 +1,12 @@
 # R4 + React
 
-A React app rendered by the [r4](https://github.com/r4pidjs/r4) Rust runtime at `0.0.1-alpha.2`. Pages and layouts render in Rust through V8, React islands hydrate in the browser, and a small native Axum BFF serves `/api/*` beside the renderer.
+A React app rendered by the [r4](https://github.com/r4pidjs/r4) Rust runtime at `0.0.1-alpha.3`. Pages and layouts render in Rust through V8, React islands hydrate in the browser, and a small native Axum BFF serves `/api/*` beside the renderer.
 
 ## Layout
 
 ```text
 app/                       the r4 app root
-  Cargo.toml               app crate, r4 pinned to tag v0.0.1-alpha.2
+  Cargo.toml               app crate, r4 pinned to tag v0.0.1-alpha.3
   src/app.rs               routes!, pages, and the BFF handlers
   src/bin/app.rs           server entry
   src/bin/typegen.rs       app-linked typegen binary
@@ -92,7 +92,7 @@ pnpm test          # 22 HTTP tests, 1 dev-supervisor test, codegen drift checks
 pnpm test:vrt      # 8 Playwright tests: 4 snapshots, 3 behavior, 1 e2e flow
 ```
 
-`pnpm test` covers the pages, `/routes.json`, every REST endpoint, typed RPC (success, 401, 403, 400, unknown method), the streamed transport, the 404 status, the asset server, ISR cache headers, CSP and security headers, import-map fingerprints, immutable asset caching, and the rendered island markup. The dev test starts `r4 dev`, edits a page, and waits for the supervisor plus the app watcher to rebuild it and restore it. The run finishes with `views --check` and `typegen --check` so generated handles and RPC types cannot drift.
+`pnpm test` covers the pages, `/routes.json`, every REST endpoint, typed RPC (the anonymous greeting, validation, unknown method), the streamed transport, the 404 status, the asset server, ISR cache headers, CSP and security headers, import-map fingerprints, immutable asset caching, and the rendered island markup. The dev test starts `r4 dev`, edits a page, and waits for the supervisor plus the app watcher to rebuild it and restore it. The run finishes with `views --check` and `typegen --check` so generated handles and RPC types cannot drift.
 
 The Playwright suite screenshots home, about, and the 404 page, checks island hydration, BFF reads, and client navigation, then runs one end-to-end journey: home → counter interaction → native API panel → client navigation → fresh island on return → 404 page, asserting no page exceptions and no unexpected console errors along the way.
 
@@ -103,6 +103,13 @@ pnpm test:vrt:update
 ```
 
 Both suites start their own server (`/api/health` on the configured port), so nothing needs to be running first. Stop `pnpm dev` before running them: the dev supervisor watches the same app root and can race with the suites on `views.rs` and the cargo target lock.
+
+## Benchmarks
+
+`benchmarks/run.mjs` records Lighthouse scores and `oha` load results for a
+release build. See [docs/benchmarks.md](docs/benchmarks.md) for the alpha.2 →
+alpha.3 comparison and [benchmarks/README.md](benchmarks/README.md) for the
+harness and its options.
 
 ## Deploy
 
@@ -121,7 +128,7 @@ secret file, and the `r4-app-canary` and `r4-app-production` settings.
 `app/Cargo.toml` depends on the runtime as a git tag, matching the published CLI:
 
 ```toml
-r4 = { git = "https://github.com/r4pidjs/r4", tag = "v0.0.1-alpha.2" }
+r4 = { git = "https://github.com/r4pidjs/r4", tag = "v0.0.1-alpha.3" }
 ```
 
 The repository is private. The same token with `repo` scope lets cargo fetch the tag, and `read:packages` lets pnpm install the CLI.

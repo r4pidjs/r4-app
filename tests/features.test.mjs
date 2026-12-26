@@ -169,12 +169,8 @@ test("the stylesheet is served through the asset server", async () => {
   assert.match(response.headers.get("content-type") ?? "", /text\/css/);
 });
 
-test("typed RPC authorizes, validates, and returns typed data", async () => {
-  const headers = {
-    authorization: "Bearer r4",
-    "content-type": "application/json",
-    "x-csrf-token": "r4",
-  };
+test("typed RPC validates and returns typed data for the anonymous greeting", async () => {
+  const headers = { "content-type": "application/json" };
   const call = (body, extra = {}) =>
     fetch(BASE + "/_rpc/bff.greet", {
       method: "POST",
@@ -190,13 +186,15 @@ test("typed RPC authorizes, validates, and returns typed data", async () => {
   assert.match(okBody.data.message, /^Hello, Ada, from typed RPC$/);
   assert.equal(typeof okBody.data.timestamp, "number");
 
-  const unauthorized = await call({ name: "Ada" }, { authorization: "" });
-  assert.equal(unauthorized.status, 401);
-  assert.equal((await unauthorized.json()).error.code, "unauthorized");
-
-  const forbidden = await call({ name: "Ada" }, { "x-csrf-token": "nope" });
-  assert.equal(forbidden.status, 403);
-  assert.equal((await forbidden.json()).error.code, "forbidden");
+  /* alpha.3 denies RPC routes by default. The read-only greeting opts in to
+   * anonymous access, so it still succeeds without credentials, even when
+   * stale dev headers are present. */
+  const anonymous = await call(
+    { name: "Ada" },
+    { authorization: "", "x-csrf-token": "nope" },
+  );
+  assert.equal(anonymous.status, 200);
+  assert.equal((await anonymous.json()).data.message, "Hello, Ada, from typed RPC");
 
   const invalid = await call({ name: "   " });
   assert.equal(invalid.status, 400);
@@ -208,6 +206,7 @@ test("typed RPC authorizes, validates, and returns typed data", async () => {
     body: "{}",
   });
   assert.equal(unknown.status, 404);
+  assert.equal((await unknown.json()).error.code, "not_found");
 });
 
 test("the stream route forwards the V8 render stream", async () => {
