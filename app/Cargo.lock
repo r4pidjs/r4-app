@@ -1618,12 +1618,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab"
 
 [[package]]
-name = "linux-raw-sys"
-version = "0.12.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
-
-[[package]]
 name = "litemap"
 version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2485,8 +2479,8 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "r4"
-version = "0.0.1-alpha.3"
-source = "git+https://github.com/r4pidjs/r4?tag=v0.0.1-alpha.3#e3eeac99b90b0cc8e40d5f1d4e7778d39f7c139e"
+version = "0.0.1-alpha.2"
+source = "git+https://github.com/r4pidjs/r4?tag=v0.0.1-alpha.2#80472515d8d36e72d07f19b6f910fcdae28c9bf9"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2497,18 +2491,15 @@ dependencies = [
  "deno_web",
  "deno_webidl",
  "futures",
- "getrandom 0.4.3",
  "libc",
  "lightningcss",
  "oxc",
  "parcel_sourcemap",
  "r4-macros",
  "redis",
- "rustix 1.1.6",
  "serde",
  "serde_json",
  "sha2",
- "subtle",
  "tokio",
  "tower-http",
  "ts-rs",
@@ -2517,7 +2508,7 @@ dependencies = [
 [[package]]
 name = "r4-macros"
 version = "0.0.0"
-source = "git+https://github.com/r4pidjs/r4?tag=v0.0.1-alpha.3#e3eeac99b90b0cc8e40d5f1d4e7778d39f7c139e"
+source = "git+https://github.com/r4pidjs/r4?tag=v0.0.1-alpha.2#80472515d8d36e72d07f19b6f910fcdae28c9bf9"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2690,20 +2681,7 @@ dependencies = [
  "bitflags",
  "errno",
  "libc",
- "linux-raw-sys 0.4.15",
- "windows-sys 0.59.0",
-]
-
-[[package]]
-name = "rustix"
-version = "1.1.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
-dependencies = [
- "bitflags",
- "errno",
- "libc",
- "linux-raw-sys 0.12.1",
+ "linux-raw-sys",
  "windows-sys 0.59.0",
 ]
 
@@ -2993,12 +2971,6 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
-
-[[package]]
-name = "subtle"
-version = "2.6.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "syn"
@@ -3552,7 +3524,7 @@ checksum = "b4ee928febd44d98f2f459a4a79bd4d928591333a494a10a868418ac1b39cf1f"
 dependencies = [
  "either",
  "home",
- "rustix 0.38.44",
+ "rustix",
  "winsafe",
 ]
 
