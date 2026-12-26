@@ -22,6 +22,7 @@ include!("generated/views.rs");
 
 static STARTED_AT: OnceLock<Instant> = OnceLock::new();
 static IMPORT_MAP: OnceLock<String> = OnceLock::new();
+static STYLESHEETS: OnceLock<Vec<String>> = OnceLock::new();
 
 #[derive(Serialize)]
 pub struct HomeProps {
@@ -71,6 +72,14 @@ fn shared_import_map(assets: &AssetServer) -> String {
     .clone()
 }
 
+/* alpha.3 opens every candidate file when stylesheets() walks the app root.
+ * The stylesheet URLs only change with a new build, so resolve them once. */
+fn shared_stylesheets(assets: &AssetServer) -> Vec<String> {
+  STYLESHEETS
+    .get_or_init(|| assets.stylesheets("/__assets"))
+    .clone()
+}
+
 fn asset_server(state: &AppState) -> AssetServer {
   AssetServer::new(app_root()).with_dev(state.dev())
 }
@@ -85,7 +94,7 @@ fn layout_props(state: &AppState, title: impl Into<String>) -> MainProps {
     router: router_url(dev),
     routes: routes_url(state),
     islands: islands_url(&assets),
-    stylesheets: assets.stylesheets("/__assets"),
+    stylesheets: shared_stylesheets(&assets),
     title: title.into(),
   }
 }
@@ -336,7 +345,9 @@ pub async fn greet(input: GreetInput) -> Result<GreetOutput, RpcError> {
 }
 
 pub fn rpc_router() -> RpcRouter {
-  RpcRouter::new(vec![greet_route()])
+  /* alpha.3 routes default to authenticated and deny all without an
+   * authorizer. The greeting is a read-only demo RPC, so opt in explicitly. */
+  RpcRouter::new(vec![greet_route().anonymous()])
 }
 
 pub fn router(state: AppState) -> Router {
