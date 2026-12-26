@@ -1,0 +1,494 @@
+{
+  "schema": 1,
+  "name": "alpha.2 vs alpha.3 paired probe with identical stylesheet cache",
+  "note": "ABAB paired probe: alpha.2 snapshot + shared_stylesheets cache vs alpha.3 + shared_stylesheets cache. 3 rounds, 4s per run, 16 connections, fresh oha process per run.",
+  "method": {
+    "tool": "oha 1.17.0",
+    "rounds": 3,
+    "duration": "4s",
+    "connections": 16,
+    "alternation": "round 1 alpha.2→alpha.3, round 2 alpha.3→alpha.2, round 3 alpha.2→alpha.3"
+  },
+  "summary": {
+    "ssr-cached": {
+      "alpha.2+cache": {
+        "rps": 8508.1,
+        "p50Ms": 1.683,
+        "p95Ms": 3.637,
+        "cpuMsPerRequest": 0.282,
+        "runs": [
+          {
+            "round": 1,
+            "version": "alpha.2+cache",
+            "scenario": "ssr-cached",
+            "requests": 34322,
+            "rps": 8573.9,
+            "p50Ms": 1.683,
+            "p95Ms": 3.566,
+            "p99Ms": 4.875,
+            "successRate": 1,
+            "cpuSeconds": 9.67,
+            "cpuMsPerRequest": 0.282
+          },
+          {
+            "round": 2,
+            "version": "alpha.2+cache",
+            "scenario": "ssr-cached",
+            "requests": 34061,
+            "rps": 8508.1,
+            "p50Ms": 1.674,
+            "p95Ms": 3.637,
+            "p99Ms": 5.064,
+            "successRate": 1,
+            "cpuSeconds": 9.53,
+            "cpuMsPerRequest": 0.28
+          },
+          {
+            "round": 3,
+            "version": "alpha.2+cache",
+            "scenario": "ssr-cached",
+            "requests": 30774,
+            "rps": 7684.3,
+            "p50Ms": 1.826,
+            "p95Ms": 4.027,
+            "p99Ms": 5.707,
+            "successRate": 1,
+            "cpuSeconds": 8.82,
+            "cpuMsPerRequest": 0.287
+          }
+        ]
+      },
+      "alpha.3+cache": {
+        "rps": 7319.4,
+        "p50Ms": 2.133,
+        "p95Ms": 3.174,
+        "cpuMsPerRequest": 0.375,
+        "runs": [
+          {
+            "round": 1,
+            "version": "alpha.3+cache",
+            "scenario": "ssr-cached",
+            "requests": 29723,
+            "rps": 7423.5,
+            "p50Ms": 2.118,
+            "p95Ms": 3.115,
+            "p99Ms": 3.752,
+            "successRate": 1,
+            "cpuSeconds": 11.14,
+            "cpuMsPerRequest": 0.375
+          },
+          {
+            "round": 2,
+            "version": "alpha.3+cache",
+            "scenario": "ssr-cached",
+            "requests": 29078,
+            "rps": 7261.1,
+            "p50Ms": 2.163,
+            "p95Ms": 3.184,
+            "p99Ms": 3.84,
+            "successRate": 1,
+            "cpuSeconds": 10.87,
+            "cpuMsPerRequest": 0.374
+          },
+          {
+            "round": 3,
+            "version": "alpha.3+cache",
+            "scenario": "ssr-cached",
+            "requests": 29309,
+            "rps": 7319.4,
+            "p50Ms": 2.133,
+            "p95Ms": 3.174,
+            "p99Ms": 3.847,
+            "successRate": 1,
+            "cpuSeconds": 11.14,
+            "cpuMsPerRequest": 0.38
+          }
+        ]
+      }
+    },
+    "ssr-uncached": {
+      "alpha.2+cache": {
+        "rps": 7228.8,
+        "p50Ms": 1.817,
+        "p95Ms": 4.081,
+        "cpuMsPerRequest": 0.582,
+        "runs": [
+          {
+            "round": 1,
+            "version": "alpha.2+cache",
+            "scenario": "ssr-uncached",
+            "requests": 28934,
+            "rps": 7228.8,
+            "p50Ms": 1.817,
+            "p95Ms": 4.249,
+            "p99Ms": 7.722,
+            "successRate": 1,
+            "cpuSeconds": 16.84,
+            "cpuMsPerRequest": 0.582
+          },
+          {
+            "round": 2,
+            "version": "alpha.2+cache",
+            "scenario": "ssr-uncached",
+            "requests": 28598,
+            "rps": 7144,
+            "p50Ms": 1.863,
+            "p95Ms": 4.081,
+            "p99Ms": 6.714,
+            "successRate": 1,
+            "cpuSeconds": 16.73,
+            "cpuMsPerRequest": 0.585
+          },
+          {
+            "round": 3,
+            "version": "alpha.2+cache",
+            "scenario": "ssr-uncached",
+            "requests": 30270,
+            "rps": 7561.2,
+            "p50Ms": 1.794,
+            "p95Ms": 3.877,
+            "p99Ms": 5.956,
+            "successRate": 1,
+            "cpuSeconds": 17.52,
+            "cpuMsPerRequest": 0.579
+          }
+        ]
+      },
+      "alpha.3+cache": {
+        "rps": 6107.5,
+        "p50Ms": 2.426,
+        "p95Ms": 3.782,
+        "cpuMsPerRequest": 0.779,
+        "runs": [
+          {
+            "round": 1,
+            "version": "alpha.3+cache",
+            "scenario": "ssr-uncached",
+            "requests": 24456,
+            "rps": 6107.5,
+            "p50Ms": 2.426,
+            "p95Ms": 3.782,
+            "p99Ms": 5.533,
+            "successRate": 1,
+            "cpuSeconds": 18.35,
+            "cpuMsPerRequest": 0.75
+          },
+          {
+            "round": 2,
+            "version": "alpha.3+cache",
+            "scenario": "ssr-uncached",
+            "requests": 23693,
+            "rps": 5918.9,
+            "p50Ms": 2.55,
+            "p95Ms": 3.903,
+            "p99Ms": 5.094,
+            "successRate": 1,
+            "cpuSeconds": 18.45,
+            "cpuMsPerRequest": 0.779
+          },
+          {
+            "round": 3,
+            "version": "alpha.3+cache",
+            "scenario": "ssr-uncached",
+            "requests": 25136,
+            "rps": 6276.4,
+            "p50Ms": 2.416,
+            "p95Ms": 3.648,
+            "p99Ms": 4.862,
+            "successRate": 1,
+            "cpuSeconds": 19.66,
+            "cpuMsPerRequest": 0.782
+          }
+        ]
+      }
+    },
+    "stream": {
+      "alpha.2+cache": {
+        "rps": 12710.8,
+        "p50Ms": 0.941,
+        "p95Ms": 2.429,
+        "cpuMsPerRequest": 0.504,
+        "runs": [
+          {
+            "round": 1,
+            "version": "alpha.2+cache",
+            "scenario": "stream",
+            "requests": 50905,
+            "rps": 12710.8,
+            "p50Ms": 0.952,
+            "p95Ms": 2.429,
+            "p99Ms": 5.445,
+            "successRate": 1,
+            "cpuSeconds": 25.54,
+            "cpuMsPerRequest": 0.502
+          },
+          {
+            "round": 2,
+            "version": "alpha.2+cache",
+            "scenario": "stream",
+            "requests": 46856,
+            "rps": 11696,
+            "p50Ms": 0.941,
+            "p95Ms": 2.939,
+            "p99Ms": 7.241,
+            "successRate": 1,
+            "cpuSeconds": 23.6,
+            "cpuMsPerRequest": 0.504
+          },
+          {
+            "round": 3,
+            "version": "alpha.2+cache",
+            "scenario": "stream",
+            "requests": 55470,
+            "rps": 13858.2,
+            "p50Ms": 0.863,
+            "p95Ms": 2.212,
+            "p99Ms": 4.926,
+            "successRate": 1,
+            "cpuSeconds": 28,
+            "cpuMsPerRequest": 0.505
+          }
+        ]
+      },
+      "alpha.3+cache": {
+        "rps": 13451,
+        "p50Ms": 0.905,
+        "p95Ms": 2.165,
+        "cpuMsPerRequest": 0.507,
+        "runs": [
+          {
+            "round": 1,
+            "version": "alpha.3+cache",
+            "scenario": "stream",
+            "requests": 53830,
+            "rps": 13451,
+            "p50Ms": 0.907,
+            "p95Ms": 2.165,
+            "p99Ms": 5.644,
+            "successRate": 1,
+            "cpuSeconds": 27.13,
+            "cpuMsPerRequest": 0.504
+          },
+          {
+            "round": 2,
+            "version": "alpha.3+cache",
+            "scenario": "stream",
+            "requests": 53042,
+            "rps": 13252.6,
+            "p50Ms": 0.905,
+            "p95Ms": 2.33,
+            "p99Ms": 5.908,
+            "successRate": 1,
+            "cpuSeconds": 26.96,
+            "cpuMsPerRequest": 0.508
+          },
+          {
+            "round": 3,
+            "version": "alpha.3+cache",
+            "scenario": "stream",
+            "requests": 57210,
+            "rps": 14292.1,
+            "p50Ms": 0.843,
+            "p95Ms": 2.034,
+            "p99Ms": 5.276,
+            "successRate": 1,
+            "cpuSeconds": 28.98,
+            "cpuMsPerRequest": 0.507
+          }
+        ]
+      }
+    },
+    "api-health": {
+      "alpha.2+cache": {
+        "rps": 70273.2,
+        "p50Ms": 0.203,
+        "p95Ms": 0.37,
+        "cpuMsPerRequest": 0.054,
+        "runs": [
+          {
+            "round": 1,
+            "version": "alpha.2+cache",
+            "scenario": "api-health",
+            "requests": 300209,
+            "rps": 75012.8,
+            "p50Ms": 0.195,
+            "p95Ms": 0.351,
+            "p99Ms": 0.556,
+            "successRate": 1,
+            "cpuSeconds": 16.14,
+            "cpuMsPerRequest": 0.054
+          },
+          {
+            "round": 2,
+            "version": "alpha.2+cache",
+            "scenario": "api-health",
+            "requests": 281281,
+            "rps": 70273.2,
+            "p50Ms": 0.203,
+            "p95Ms": 0.389,
+            "p99Ms": 0.643,
+            "successRate": 1,
+            "cpuSeconds": 13.82,
+            "cpuMsPerRequest": 0.049
+          },
+          {
+            "round": 3,
+            "version": "alpha.2+cache",
+            "scenario": "api-health",
+            "requests": 277075,
+            "rps": 69226.3,
+            "p50Ms": 0.208,
+            "p95Ms": 0.37,
+            "p99Ms": 0.611,
+            "successRate": 1,
+            "cpuSeconds": 15,
+            "cpuMsPerRequest": 0.054
+          }
+        ]
+      },
+      "alpha.3+cache": {
+        "rps": 84042.6,
+        "p50Ms": 0.183,
+        "p95Ms": 0.267,
+        "cpuMsPerRequest": 0.031,
+        "runs": [
+          {
+            "round": 1,
+            "version": "alpha.3+cache",
+            "scenario": "api-health",
+            "requests": 341724,
+            "rps": 85377.3,
+            "p50Ms": 0.179,
+            "p95Ms": 0.26,
+            "p99Ms": 0.34,
+            "successRate": 1,
+            "cpuSeconds": 10.52,
+            "cpuMsPerRequest": 0.031
+          },
+          {
+            "round": 2,
+            "version": "alpha.3+cache",
+            "scenario": "api-health",
+            "requests": 336295,
+            "rps": 84042.6,
+            "p50Ms": 0.183,
+            "p95Ms": 0.267,
+            "p99Ms": 0.337,
+            "successRate": 1,
+            "cpuSeconds": 10.59,
+            "cpuMsPerRequest": 0.031
+          },
+          {
+            "round": 3,
+            "version": "alpha.3+cache",
+            "scenario": "api-health",
+            "requests": 333222,
+            "rps": 83244.4,
+            "p50Ms": 0.183,
+            "p95Ms": 0.272,
+            "p99Ms": 0.364,
+            "successRate": 1,
+            "cpuSeconds": 10.22,
+            "cpuMsPerRequest": 0.031
+          }
+        ]
+      }
+    },
+    "static-stylesheet": {
+      "alpha.2+cache": {
+        "rps": 68829.7,
+        "p50Ms": 0.204,
+        "p95Ms": 0.414,
+        "cpuMsPerRequest": 0.066,
+        "runs": [
+          {
+            "round": 1,
+            "version": "alpha.2+cache",
+            "scenario": "static-stylesheet",
+            "requests": 275477,
+            "rps": 68829.7,
+            "p50Ms": 0.204,
+            "p95Ms": 0.414,
+            "p99Ms": 0.729,
+            "successRate": 1,
+            "cpuSeconds": 18.21,
+            "cpuMsPerRequest": 0.066
+          },
+          {
+            "round": 2,
+            "version": "alpha.2+cache",
+            "scenario": "static-stylesheet",
+            "requests": 238927,
+            "rps": 59696.7,
+            "p50Ms": 0.226,
+            "p95Ms": 0.507,
+            "p99Ms": 1.018,
+            "successRate": 1,
+            "cpuSeconds": 14.25,
+            "cpuMsPerRequest": 0.06
+          },
+          {
+            "round": 3,
+            "version": "alpha.2+cache",
+            "scenario": "static-stylesheet",
+            "requests": 280286,
+            "rps": 70045.2,
+            "p50Ms": 0.204,
+            "p95Ms": 0.39,
+            "p99Ms": 0.648,
+            "successRate": 1,
+            "cpuSeconds": 19.99,
+            "cpuMsPerRequest": 0.071
+          }
+        ]
+      },
+      "alpha.3+cache": {
+        "rps": 3294.6,
+        "p50Ms": 4.764,
+        "p95Ms": 7.304,
+        "cpuMsPerRequest": 0.488,
+        "runs": [
+          {
+            "round": 1,
+            "version": "alpha.3+cache",
+            "scenario": "static-stylesheet",
+            "requests": 13199,
+            "rps": 3294.6,
+            "p50Ms": 4.764,
+            "p95Ms": 7.319,
+            "p99Ms": 9.015,
+            "successRate": 1,
+            "cpuSeconds": 6.44,
+            "cpuMsPerRequest": 0.488
+          },
+          {
+            "round": 2,
+            "version": "alpha.3+cache",
+            "scenario": "static-stylesheet",
+            "requests": 13176,
+            "rps": 3289.4,
+            "p50Ms": 4.774,
+            "p95Ms": 7.304,
+            "p99Ms": 8.802,
+            "successRate": 1,
+            "cpuSeconds": 6.31,
+            "cpuMsPerRequest": 0.479
+          },
+          {
+            "round": 3,
+            "version": "alpha.3+cache",
+            "scenario": "static-stylesheet",
+            "requests": 13830,
+            "rps": 3454.1,
+            "p50Ms": 4.537,
+            "p95Ms": 7.002,
+            "p99Ms": 8.386,
+            "successRate": 1,
+            "cpuSeconds": 6.78,
+            "cpuMsPerRequest": 0.49
+          }
+        ]
+      }
+    }
+  }
+}

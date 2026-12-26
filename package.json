@@ -13,7 +13,7 @@
     "start": "r4 start --root app --port 3000",
     "dev": "r4 dev --root app --port 3000",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/http.test.mjs tests/features.test.mjs && pnpm test:dev && pnpm test:codegen",
+    "test": "node --test tests/http.test.mjs tests/features.test.mjs tests/compat.test.mjs && pnpm test:dev && pnpm test:codegen",
     "test:dev": "node --test tests/dev.test.mjs",
     "test:codegen": "node scripts/views.mjs --check && CARGO_TARGET_DIR=target cargo run --manifest-path app/Cargo.toml --bin typegen -- --root app --check",
     "test:vrt": "playwright test",
@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",
-    "@r4pidjs/r4": "0.0.1-alpha.2",
+    "@r4pidjs/r4": "0.0.1-alpha.3",
     "@types/node": "^26.0.0",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
