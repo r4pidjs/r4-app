@@ -173,12 +173,12 @@ alpha.3's renderer.
 
 After the first benchmark pass, the upgrade was redone test-first:
 
-1. Reverted the alpha.3 upgrade commit (`7c73938`) and rebuilt alpha.2.
+1. Reverted the alpha.3 upgrade commit (`1a4e9ac`) and rebuilt alpha.2.
 2. Added `tests/compat.test.mjs` (29 tests for original HTTP/asset/cache/RPC
    behavior), three extra Playwright tests (RPC greeting in the browser,
    keyboard counter, browser Back/Forward) and `docs/behavior-checklist.md`;
-   committed them while alpha.2 was green (`d8e7767`).
-3. Re-applied the alpha.3 upgrade on top (`ee01614`) and ran the same suite.
+   committed them while alpha.2 was green (`b1bf0e4`).
+3. Re-applied the alpha.3 upgrade on top (`c5fa659`) and ran the same suite.
 
 Result against alpha.3: **26 of the 29 original compat tests passed unchanged;
 3 failed**, all from deliberate upstream alpha.3 contract changes:
