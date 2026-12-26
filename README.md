@@ -88,11 +88,11 @@ curl -X POST http://127.0.0.1:3000/api/echo \
 ## Tests
 
 ```sh
-pnpm test          # 22 HTTP tests, 1 dev-supervisor test, codegen drift checks
-pnpm test:vrt      # 8 Playwright tests: 4 snapshots, 3 behavior, 1 e2e flow
+pnpm test          # 51 HTTP/behavior tests, 1 dev-supervisor test, codegen drift checks
+pnpm test:vrt      # 11 Playwright tests: 4 snapshots, 6 behavior, 1 e2e flow
 ```
 
-`pnpm test` covers the pages, `/routes.json`, every REST endpoint, typed RPC (success, 401, 403, 400, unknown method), the streamed transport, the 404 status, the asset server, ISR cache headers, CSP and security headers, import-map fingerprints, immutable asset caching, and the rendered island markup. The dev test starts `r4 dev`, edits a page, and waits for the supervisor plus the app watcher to rebuild it and restore it. The run finishes with `views --check` and `typegen --check` so generated handles and RPC types cannot drift.
+`pnpm test` covers the pages, `/routes.json`, every REST endpoint, typed RPC (success, 401, 403, 400, unknown method), the streamed transport, the 404 status, the asset server, ISR cache headers, CSP and security headers, import-map fingerprints, immutable asset caching, and the rendered island markup. `tests/compat.test.mjs` is the compatibility contract for the original alpha.2 behavior: method/Allow handling, HEAD, health and Prometheus shapes, echo validation, the dev bearer/CSRF RPC matrix and its content-type leniency, embedded brand bytes and cache headers, asset validators, versioned router/routes variants, the CSP hash of the import map, ISR query-key behavior, and strong ETags. The dev test starts `r4 dev`, edits a page, and waits for the supervisor plus the app watcher to rebuild it and restore it. The run finishes with `views --check` and `typegen --check` so generated handles and RPC types cannot drift.
 
 The Playwright suite screenshots home, about, and the 404 page, checks island hydration, BFF reads, and client navigation, then runs one end-to-end journey: home → counter interaction → native API panel → client navigation → fresh island on return → 404 page, asserting no page exceptions and no unexpected console errors along the way.
 
