@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("the counter island hydrates and keeps state", async ({ page }) => {
   await page.goto("/");
+  await page.locator("[data-island='counter'][data-hydrated]").waitFor();
   const count = page.getByRole("button", { name: /Count:/ });
 
   await expect(count).toHaveText("Count: 0");

@@ -1,0 +1,132 @@
+{
+  "1": {
+    "ssr-uncached": {
+      "rps": 5469.5,
+      "p50": 2.21,
+      "p95": 3.94,
+      "cpuMsPerReq": 0.624,
+      "requests": 21908,
+      "success": 1.0
+    },
+    "ssr-cached": {
+      "rps": 7329.3,
+      "p50": 2.11,
+      "p95": 3.28,
+      "cpuMsPerReq": 0.391,
+      "requests": 29346,
+      "success": 1.0
+    },
+    "stream": {
+      "rps": 9060.5,
+      "p50": 0.96,
+      "p95": 1.95,
+      "cpuMsPerReq": 0.371,
+      "requests": 36257,
+      "success": 1.0
+    }
+  },
+  "2": {
+    "ssr-uncached": {
+      "rps": 5990.8,
+      "p50": 2.31,
+      "p95": 3.88,
+      "cpuMsPerReq": 0.703,
+      "requests": 23978,
+      "success": 1.0
+    },
+    "ssr-cached": {
+      "rps": 7018.5,
+      "p50": 2.2,
+      "p95": 3.48,
+      "cpuMsPerReq": 0.391,
+      "requests": 28104,
+      "success": 1.0
+    },
+    "stream": {
+      "rps": 12563.2,
+      "p50": 0.75,
+      "p95": 1.78,
+      "cpuMsPerReq": 0.397,
+      "requests": 50286,
+      "success": 1.0
+    }
+  },
+  "4": {
+    "ssr-uncached": {
+      "rps": 5797.7,
+      "p50": 2.47,
+      "p95": 4.03,
+      "cpuMsPerReq": 0.769,
+      "requests": 23227,
+      "success": 1.0
+    },
+    "ssr-cached": {
+      "rps": 7284.1,
+      "p50": 2.14,
+      "p95": 3.24,
+      "cpuMsPerReq": 0.396,
+      "requests": 29162,
+      "success": 1.0
+    },
+    "stream": {
+      "rps": 14394.8,
+      "p50": 0.69,
+      "p95": 1.94,
+      "cpuMsPerReq": 0.447,
+      "requests": 57663,
+      "success": 1.0
+    }
+  },
+  "8": {
+    "ssr-uncached": {
+      "rps": 5967.4,
+      "p50": 2.49,
+      "p95": 3.82,
+      "cpuMsPerReq": 0.806,
+      "requests": 23895,
+      "success": 1.0
+    },
+    "ssr-cached": {
+      "rps": 7421.7,
+      "p50": 2.11,
+      "p95": 3.14,
+      "cpuMsPerReq": 0.388,
+      "requests": 29718,
+      "success": 1.0
+    },
+    "stream": {
+      "rps": 14967.1,
+      "p50": 0.78,
+      "p95": 1.87,
+      "cpuMsPerReq": 0.488,
+      "requests": 59915,
+      "success": 1.0
+    }
+  },
+  "10": {
+    "ssr-uncached": {
+      "rps": 5758.8,
+      "p50": 2.51,
+      "p95": 4.02,
+      "cpuMsPerReq": 0.816,
+      "requests": 23060,
+      "success": 1.0
+    },
+    "ssr-cached": {
+      "rps": 7219.7,
+      "p50": 2.12,
+      "p95": 3.24,
+      "cpuMsPerReq": 0.391,
+      "requests": 29034,
+      "success": 1.0
+    },
+    "stream": {
+      "rps": 13741.5,
+      "p50": 0.87,
+      "p95": 2.09,
+      "cpuMsPerReq": 0.515,
+      "requests": 56209,
+      "success": 1.0
+    }
+  }
+}

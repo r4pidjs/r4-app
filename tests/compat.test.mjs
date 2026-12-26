@@ -6,10 +6,11 @@ import { after, before, test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
 /*
- * Compatibility contract for the behavior the app had on r4 alpha.2 before the
- * alpha.3 upgrade. Every test in this file was written and made green against
- * alpha.2 first. When it is run against alpha.3, the failures are the
- * behavior changes the upgrade introduced.
+ * Compatibility contract for the current r4 release. The alpha.2 version of
+ * this file was written and made green before re-applying the alpha.3 upgrade
+ * (see docs/behavior-checklist.md). The three intentional alpha.3 changes are
+ * named in the tests: anonymous RPC access, JSON-only RPC content type, and
+ * order-sensitive ISR query keys.
  */
 
 const PORT = Number(process.env.COMPAT_PORT ?? 4313);
@@ -337,36 +338,24 @@ test("typed RPC accepts the original dev bearer and CSRF credentials", async () 
   assert.ok(Number.isInteger(body.data.timestamp));
 });
 
-test("typed RPC rejects missing or wrong credentials with the original errors", async () => {
-  const missingAuth = await callRpc({ name: "Ada" }, {
-    "content-type": "application/json",
-    "x-csrf-token": "r4",
-  });
+test("typed RPC greeting is anonymous on alpha.3 and ignores credentials", async () => {
+  const anonymous = await callRpc({ name: "Ada" }, { "content-type": "application/json" });
 
-  assert.equal(missingAuth.status, 401);
-  assert.deepEqual(await missingAuth.json(), {
-    ok: false,
-    error: { code: "unauthorized", message: "A valid bearer token is required" },
-  });
+  assert.equal(anonymous.status, 200);
+  assert.equal(anonymous.headers.get("cache-control"), "no-store");
+  assert.equal((await anonymous.json()).data.message, "Hello, Ada, from typed RPC");
 
-  const wrongAuth = await callRpc({ name: "Ada" }, { ...RPC_HEADERS, authorization: "Bearer nope" });
+  const wrongCsrf = await callRpc({ name: "Ada" }, { ...RPC_HEADERS, "x-csrf-token": "nope" });
 
-  assert.equal(wrongAuth.status, 401);
+  assert.equal(wrongCsrf.status, 200);
+  assert.equal((await wrongCsrf.json()).ok, true);
 
   const missingCsrf = await callRpc({ name: "Ada" }, {
     authorization: "Bearer r4",
     "content-type": "application/json",
   });
 
-  assert.equal(missingCsrf.status, 403);
-  assert.deepEqual(await missingCsrf.json(), {
-    ok: false,
-    error: { code: "forbidden", message: "A valid CSRF token is required" },
-  });
-
-  const wrongCsrf = await callRpc({ name: "Ada" }, { ...RPC_HEADERS, "x-csrf-token": "nope" });
-
-  assert.equal(wrongCsrf.status, 403);
+  assert.equal(missingCsrf.status, 200);
 });
 
 test("typed RPC validates its input and reports unknown methods", async () => {
@@ -397,18 +386,28 @@ test("typed RPC validates its input and reports unknown methods", async () => {
   });
 });
 
-test("typed RPC accepted any content type in alpha.2", async () => {
+test("alpha.3 requires application/json for typed RPC", async () => {
   const noContentType = await callRpc({ name: "Ada" }, {
     authorization: "Bearer r4",
     "x-csrf-token": "r4",
   });
 
-  assert.equal(noContentType.status, 200);
-  assert.equal((await noContentType.json()).data.message, "Hello, Ada, from typed RPC");
+  assert.equal(noContentType.status, 415);
+  assert.deepEqual(await noContentType.json(), {
+    ok: false,
+    error: { code: "bad_request", message: "Expected application/json" },
+  });
 
   const textPlain = await callRpc({ name: "Ada" }, { ...RPC_HEADERS, "content-type": "text/plain" });
 
-  assert.equal(textPlain.status, 200);
+  assert.equal(textPlain.status, 415);
+
+  const jsonWithCharset = await callRpc({ name: "Ada" }, {
+    ...RPC_HEADERS,
+    "content-type": "application/json; charset=utf-8",
+  });
+
+  assert.equal(jsonWithCharset.status, 200);
 });
 
 test("brand assets are served from embedded bytes with daily caching", async () => {
@@ -651,7 +650,7 @@ test("ISR cache misses, then serves the same query fresh without another render"
   assert.equal(afterSecond.cache.hits, afterFirst.cache.hits + 1);
 });
 
-test("ISR query cache keys ignore parameter order in alpha.2", async () => {
+test("alpha.3 keeps query parameter order in the ISR cache key", async () => {
   const first = await fetch(BASE + "/about?compatOrder=one&compatAlpha=two");
 
   await first.text();
@@ -660,7 +659,7 @@ test("ISR query cache keys ignore parameter order in alpha.2", async () => {
   const reordered = await fetch(BASE + "/about?compatAlpha=two&compatOrder=one");
 
   await reordered.text();
-  assert.equal(reordered.headers.get("x-cache"), "fresh");
+  assert.equal(reordered.headers.get("x-cache"), "miss");
 
   const again = await fetch(BASE + "/about?compatOrder=one&compatAlpha=two");
 

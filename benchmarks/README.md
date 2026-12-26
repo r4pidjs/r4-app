@@ -97,5 +97,13 @@ tool versions, the r4 pins, Git commit, artifact sizes and SHA-256 hashes.
 Raw reports and logs live under `.tmp/benchmarks/<label>/` and are gitignored.
 `benchmarks/results/<label>.json` holds the medians plus every per-run record.
 
+To sweep worker counts, set `R4_RENDER_WORKERS=4` (or 1/2/8/10) when invoking
+the runner; the summary records the value in `environment.renderWorkersEnv`.
+The alpha.3 report includes a quick 1/2/4/8/10 sweep: SSR throughput is flat
+across worker counts and only `/stream` benefits from more than one worker.
+See [docs/benchmarks.md](../docs/benchmarks.md) and
+[docs/behavior-checklist.md](../docs/behavior-checklist.md) for the full
+behavior and performance results.
+
 `--load-scenarios api-health,ssr-cached --skip-lighthouse --load-runs 1 --load-duration 1s`
 is a quick smoke run.

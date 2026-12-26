@@ -33,6 +33,12 @@ upgrade and its app-side stylesheet-cache fix. All numbers come from
 - **alpha.3's asset-server fetch path is still much slower for fingerprinted
   assets:** 68,998 → 3,253 req/s (−95%). That is core r4 behavior (per-request
   `open_asset` path checks); no app-side change was made for it.
+- **Behavior parity was checked test-first:** 41 of 46 checklist items are
+  unchanged; 4 deliberate alpha.3 contract changes and 1 timing-only change
+  (first-load hydration after `load`) were found. No unexplained regressions.
+- **4 isolates do not help:** the benchmark used the app default of 10
+  workers. A sweep of 1/2/4/8/10 shows SSR throughput flat; only `/stream`
+  benefits. The small gains are not due to leaving the worker count at 10.
 
 ## Method
 
@@ -163,6 +169,103 @@ about 20× slower. The 3–11× page-throughput improvement against the original
 baseline therefore comes primarily from the app-side cache fix, not from
 alpha.3's renderer.
 
+## Upgrade validation — did alpha.3 break existing behavior?
+
+After the first benchmark pass, the upgrade was redone test-first:
+
+1. Reverted the alpha.3 upgrade commit (`7c73938`) and rebuilt alpha.2.
+2. Added `tests/compat.test.mjs` (29 tests for original HTTP/asset/cache/RPC
+   behavior), three extra Playwright tests (RPC greeting in the browser,
+   keyboard counter, browser Back/Forward) and `docs/behavior-checklist.md`;
+   committed them while alpha.2 was green (`d8e7767`).
+3. Re-applied the alpha.3 upgrade on top (`ee01614`) and ran the same suite.
+
+Result against alpha.3: **26 of the 29 original compat tests passed unchanged;
+3 failed**, all from deliberate upstream alpha.3 contract changes:
+
+- RPC greeting is anonymous (no bearer/CSRF required) and RPC responses send
+  `cache-control: no-store`.
+- RPC requires `application/json`; a missing or text/plain content type is 415
+  `bad_request` (`Expected application/json`).
+- The ISR cache key keeps query parameter order: `?a=1&b=2` and `?b=2&a=1`
+  are separate entries (both miss) instead of one canonical entry.
+
+The original Playwright hydration test also exposed a timing change. alpha.2
+finished hydration before `load` (3/3 fresh browser contexts), while alpha.3
+finished ~86–112 ms after `load` (3/3 fresh contexts), so its immediate click
+was lost (5/5 repeated runs). The import map and client modules are
+byte-identical, so this follows the slower alpha.3 asset-server response
+(the −95% CSS result below). Waiting for the existing `data-hydrated` marker,
+as the other tests already did, makes the test pass. The counter behavior
+itself is intact.
+
+After those three expectations were rewritten for the new contract (their
+names say so), every suite is green on alpha.3: 51 node tests (22 existing +
+29 compat), 1 dev-supervisor test, codegen checks, `pnpm typecheck`, and 11
+Playwright tests. `docs/behavior-checklist.md` records all 46 items: **41
+unchanged, 4 upstream contract changes, 1 timing-only change, 0 unexplained
+regressions.**
+
+## Why did the static stylesheet drop 95%?
+
+It is an r4 alpha.3 asset-server regression, not a benchmark mistake or an app
+misconfiguration. In alpha.3, `AssetServer::fetch` validates the requested
+path with `public_file(path)`, which opens the file through an `openat` chain
+(`open_asset`: one open per path component with `O_NOFOLLOW`). `load()` opens
+the same path again to read it. alpha.2 only did a cheap `Path::is_file` plus
+metadata check. The new security checks are on the hot path of every asset
+request.
+
+Evidence:
+
+- The pin-only build already shows it: CSS 68,998 → 3,383 req/s; it stays at
+  3,253 req/s after the app-side stylesheet cache fix.
+- A CPU sample during alpha.3 CSS load puts the time in
+  `resolve → public_file → open_asset` and `load → open_asset`; the
+  top-of-stack tallies are dominated by `__openat` (2,563), `__open` (2,051),
+  and `__open_nocancel` (616) samples.
+- Under the paired probe, alpha.2 serves the CSS at 68,829.7 req/s with
+  0.066 ms server CPU per request; alpha.3 manages 3,294.6 req/s at 0.488 ms
+  CPU per request (7.4× more CPU, 20.9× less throughput).
+- The import map and the client modules fetched through it are byte-identical
+  between the two versions; an HTML page that only reads stylesheet URLs from
+  the cache is fast again after the app fix (7,035 req/s cached SSR), so this
+  is isolated to r4's asset fetch path.
+
+This is core r4 code; the app cannot avoid it through configuration. It is
+worth reporting upstream. The fix would be in `packages/core/src/app/asset_server.rs`.
+
+## Isolates / renderer settings
+
+No — the benchmark did not use 4 isolates and did not set any renderer
+overrides for the run. `R4_RENDER_WORKERS` was unset; the app's existing
+`src/bin/app.rs` passes `workers: available_workers()` (10 on this
+10-logical-CPU host), `queue_capacity: 64`, `recycle_after: 1000`, and
+`request_handler: true` to `V8RendererOptions` for both versions. r4's own
+`worker-count-benchmark.md` picked 4 workers for a different (RealWorld) app
+on the older serial worker runtime — not this app.
+
+To check whether 4 isolates was the missing lever, a quick single-pass sweep
+was run on alpha.3 with the cache fix (1s warm-up + 4s measured, 16
+connections, one round per point):
+
+| `R4_RENDER_WORKERS` | ssr-uncached req/s | ssr-cached req/s | stream req/s |
+| ---: | ---: | ---: | ---: |
+| 1 | 5,469.5 | 7,329.3 | 9,060.5 |
+| 2 | 5,990.8 | 7,018.5 | 12,563.2 |
+| 4 | 5,797.7 | 7,284.1 | 14,394.8 |
+| 8 | 5,967.4 | 7,421.7 | 14,967.1 |
+| 10 (default) | 5,758.8 | 7,219.7 | 13,741.5 |
+
+Four workers is not better than the default ten for SSR here: uncached SSR is
+flat within noise (~5.5–6k req/s) from 1–10 workers, cached SSR never uses
+the renderer, and only `/stream` benefits from more than one worker. The same
+sweep on the alpha.2 baseline (workers 1/2/4/8/10) gives uncached SSR
+1,866/1,830/2,055/2,033/2,058 req/s — the same flat shape. The worker count was
+not why the improvements were small: on a cache-matched basis alpha.3 is not
+faster at SSR at all. Raw sweeps: `benchmarks/results/worker-sweep-alpha.2.json`
+and `benchmarks/results/worker-sweep-alpha.3.json`.
+
 ## What changed for the upgrade
 
 - `app/Cargo.toml`: r4 git tag `v0.0.1-alpha.3` (source revision `e3eeac99`),
@@ -178,11 +281,10 @@ alpha.3's renderer.
   401/403 expectations no longer apply to the explicitly anonymous route.
 - `README.md` and this report: updated version references and benchmark docs.
 
-`pnpm test` (22 HTTP tests, 1 dev-supervisor test, codegen drift checks),
-`pnpm test:vrt` (8 Playwright tests), and `pnpm typecheck` pass on the final
-tree. One Playwright VRT test (`the counter island hydrates and keeps state`)
-timed out twice while the machine was heavily loaded, then passed on rerun and
-in a direct check that waited for the hydration marker before clicking.
+`pnpm test` (51 node tests: 22 HTTP/features + 29 compatibility, 1
+dev-supervisor test, codegen drift checks), `pnpm test:vrt` (11 Playwright
+tests), and `pnpm typecheck` pass on the final tree. The Playwright hydration
+test now waits for its `data-hydrated` marker; see the validation section above.
 
 ## Limitations
 
