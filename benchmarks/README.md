@@ -1,7 +1,7 @@
 # Benchmarks
 
 `benchmarks/run.mjs` captures a repeatable performance snapshot of the current
-release build. The committed results and the alpha.2 → alpha.3 comparison are in
+release build. The committed results and the alpha.2 → alpha.4 comparison are in
 [docs/benchmarks.md](../docs/benchmarks.md).
 
 ## What it measures
@@ -57,7 +57,8 @@ brew install oha   # or: cargo install oha
 
 node benchmarks/run.mjs --label alpha.2
 node benchmarks/run.mjs --label alpha.3
-node benchmarks/compare.mjs benchmarks/results/alpha.2.json benchmarks/results/alpha.3.json
+node benchmarks/run.mjs --label alpha.4
+node benchmarks/compare.mjs benchmarks/results/alpha.2.json benchmarks/results/alpha.4.json
 ```
 
 Lighthouse needs Chrome. The runner uses `CHROME_PATH` when set, otherwise a

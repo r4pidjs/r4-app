@@ -134,3 +134,10 @@ comparison:
 Summary: **41 checklist items unchanged, 5 upstream/timing changes
 (4 upstream contract changes: R2, R3, R6, S10; 1 timing-only: U1); 0 unexplained
 regressions.**
+
+### alpha.4 check
+
+Re-ran the same suites after the `v0.0.1-alpha.4` pin bump: 51 node tests, the
+dev-supervisor test, codegen checks, `pnpm typecheck`, `cargo fmt --check`, and
+11 Playwright tests pass. No new behavior differences were observed in the
+existing tests; measurements are in `benchmarks/results/alpha.4.json`.
