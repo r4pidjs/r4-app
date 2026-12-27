@@ -454,6 +454,13 @@ test("import map has stable entries and fingerprinted targets for every browser 
   assert.match(imports["/__assets/bundle.js"], /^\/__assets\/bundle\.[0-9a-f]{16}\.js$/);
 });
 
+test("import map excludes Cargo build artifacts under the app root", async () => {
+  const map = await (await fetch(BASE + "/__assets/import-map.json")).json();
+  const leaked = Object.keys(map.imports).filter(key => key.includes("/target/"));
+
+  assert.deepEqual(leaked, [], "app/target must stay out of the import map");
+});
+
 test("fingerprinted assets are immutable and answer conditional requests", async () => {
   const map = await (await fetch(BASE + "/__assets/import-map.json")).json();
   const urls = [
