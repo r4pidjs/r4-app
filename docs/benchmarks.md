@@ -1,9 +1,54 @@
-# r4 upgrade benchmarks: alpha.2 → alpha.4
+# r4 upgrade benchmarks: alpha.2 → alpha.5
 
-Measured 2026-12-27 on an Apple M1 Max (10 logical CPUs, 64 GB RAM, macOS
-27.3.1). This report holds the current alpha.4 re-measurement first, then the
-original alpha.3 upgrade record. All numbers come from `benchmarks/run.mjs`
+Measured 2026-12-27/28 on an Apple M1 Max (10 logical CPUs, 64 GB RAM, macOS
+27.3.1). This report holds the current alpha.5 re-measurement first, then the
+alpha.4 and alpha.3 upgrade records. All numbers come from `benchmarks/run.mjs`
 unless a section says otherwise.
+
+## alpha.5 — compile-path fix (latest)
+
+r4 `v0.0.1-alpha.5` fixes the alpha.4 compile-path regression and adds shared,
+bounded asset caches. `validated_file()` now returns the opened handle on a
+cache miss so `load()` reads that descriptor instead of opening the file again;
+validation and compiled caches are shared across `AssetServer` instances for
+the same root. No app-side workaround is involved.
+
+| Scenario | alpha.2 baseline | alpha.4 | alpha.5 | alpha.5 vs alpha.4 |
+| --- | ---: | ---: | ---: | ---: |
+| ssr-uncached | 1,980.4 | 3,794.2 | 13,419.2 | +253.7% |
+| ssr-cached | 2,131.1 | 4,144.0 | 37,917.3 | +815.0% |
+| stream | 14,673.1 | 13,827.6 | 11,732.1 | −15.2% |
+| api-health | 80,639.2 | 83,123.3 | 82,651.6 | −0.6% |
+| static-stylesheet | 68,998.4 | 76,351.4 | 83,183.3 | +8.9% |
+
+Medians of 3 runs (16 connections, 10s after 2s warm-up), from
+`benchmarks/results/alpha.5.json`; all 15 load runs had success rate 1 and zero
+warnings. Versus the alpha.2 baseline the final tree is +577.6% uncached SSR,
++1679.2% cached SSR, +20.6% static CSS and +2.5% `/api/health`; stream is
+−20.0% in this run. Lighthouse scores stay 100 for Performance / Accessibility
+/ Best Practices (SEO 91; 90 for `/stream`); server response time is 4/0/1/0/2
+ms vs alpha.4's 7/4/6/1/4 ms.
+
+A same-conditions paired probe (`benchmarks/results/alpha.4-vs-alpha.5-probe.json`:
+3 rounds, 4s, 16 connections, alternating order) confirms the fix:
+
+| Scenario | alpha.4 req/s | alpha.5 req/s | change | CPU ms/req α4 → α5 |
+| --- | ---: | ---: | ---: | ---: |
+| ssr-cached | 4,423.7 | 48,688.7 | +1000.6% | 0.587 → 0.145 (−75.3%) |
+| ssr-uncached | 3,910.9 | 15,787.2 | +303.7% | 1.015 → 0.498 (−50.9%) |
+| stream | 15,180.2 | 14,719.8 | −3.0% | 0.495 → 0.508 (+2.6%) |
+| api-health | 86,531.1 | 89,620.3 | +3.6% | 0.031 → 0.031 |
+| static-stylesheet | 84,080.7 | 82,775.6 | −1.6% | 0.047 → 0.047 |
+
+The alpha.4 regression is fixed. Per `AGENTS.md`, the remaining small movements
+are flagged rather than called wins: full-run stream −15.2% (paired −3.0%) and
+paired stream CPU +2.6%; peak RSS `ssr-cached` 115.4 → 121.1 MiB (+4.9%), with
+smaller increases on three other scenarios and stream lower; release binary
+85,484,608 → 85,504,208 B (+19,600 B, +0.02%; app manifest 266 → 285 B; server
+bundle unchanged); desktop LCP 169.3 → 171.4 ms (+1.2%). These look like normal
+run-to-run or binary-size drift, but they are flagged for the user's call under
+the quality gate.
+
 
 ## alpha.4 — asset-validation cache fix
 
@@ -47,8 +92,8 @@ and reads the file again. `asset_server(state)` creates a fresh `AssetServer` pe
 request, so its validation cache never gets a hit; alpha.3 only did one
 `open_asset` for this compile.
 
-This SSR overhead is left for an r4 fix; no app-side workaround is applied on
-this branch.
+This SSR overhead was fixed in alpha.5 above; no app-side workaround was applied
+to alpha.4.
 
 ---
 

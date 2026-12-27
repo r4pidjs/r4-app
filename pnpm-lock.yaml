@@ -19,8 +19,8 @@ importers:
         specifier: 1.65.0
         version: 1.65.0
       '@r4pidjs/r4':
-        specifier: 0.0.1-alpha.4
-        version: 0.0.1-alpha.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.0.1-alpha.5
+        version: 0.0.1-alpha.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/node':
         specifier: ^26.0.0
         version: 26.6.6
@@ -66,8 +66,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@r4pidjs/r4-darwin-arm64@0.0.1-alpha.4':
-    resolution: {integrity: sha512-oQHQYDTLHBkwkYkzyq5WvZ61bifNpS8hL3O114RBTt6Nx1xW/xBveh6tgitHE7yzorXuZuDm6inMYaWfkoBG4Q==, tarball: https://npm.pkg.github.com/download/@r4pidjs/r4-darwin-arm64/0.0.1-alpha.4/a1aec46e994d9ce967c31b974cd9aaba857fbd8b}
+  '@r4pidjs/r4-darwin-arm64@0.0.1-alpha.5':
+    resolution: {integrity: sha512-KKy6dNaFZ4pO/J0Q5C+uL29Bgj5bfxn5YXdSvWQdzOuf+Kjil0gTlksZtOoFloon3Fv114LcGnySUvOJ4BDrJw==, tarball: https://npm.pkg.github.com/download/@r4pidjs/r4-darwin-arm64/0.0.1-alpha.5/d6d85b83f8d6e0832e1d0d835ff090c1aee6f367}
     engines: {node: '>=26'}
     cpu: [arm64]
     os: [darwin]
@@ -75,8 +75,8 @@ packages:
       react: ^19.3.1
       react-dom: ^19.3.1
 
-  '@r4pidjs/r4-linux-x64@0.0.1-alpha.4':
-    resolution: {integrity: sha512-8MPdbuyyODIJu1uLbzP6uIpvYf3DRnHTGi7okq38aMDPjBNhqE5kAwRsu/waCG4tQJ/OUKQ8afW4Sj3TVsbErQ==, tarball: https://npm.pkg.github.com/download/@r4pidjs/r4-linux-x64/0.0.1-alpha.4/61cd0a7f0f113ec8655092adc5cd3c3479dac292}
+  '@r4pidjs/r4-linux-x64@0.0.1-alpha.5':
+    resolution: {integrity: sha512-qE0iIuMX+u18f7lmLhGrGMrQSM0r+7aeKoDfdzp3pYz11NdltJQ+fvtnUNBSWCJMy0Dtnr9sqUPB9cMtJJx/ew==, tarball: https://npm.pkg.github.com/download/@r4pidjs/r4-linux-x64/0.0.1-alpha.5/4eac3327bdf1d8e5affefef0c06e8044d1494ff7}
     engines: {node: '>=26'}
     cpu: [x64]
     os: [linux]
@@ -84,8 +84,8 @@ packages:
       react: ^19.3.1
       react-dom: ^19.3.1
 
-  '@r4pidjs/r4@0.0.1-alpha.4':
-    resolution: {integrity: sha512-jDKJ8FZTnTM9PbahC/0ClNhRXaWk5f5ChBdGvkCTA3UTcWzMuo6xr35eGS7p5LFHYA3+W3YduQPi1oL9ctjM3A==, tarball: https://npm.pkg.github.com/download/@r4pidjs/r4/0.0.1-alpha.4/3eb8af678f351f211547f1395fd38f0039e7e362}
+  '@r4pidjs/r4@0.0.1-alpha.5':
+    resolution: {integrity: sha512-NEC0a1frO576Gp2qjxk7PySWKYShrnQkPKKGMkJiunzAkxImQ8PQefe/Vcn0hcdlXAQz2cVXKaqgImjKV2Z+XA==, tarball: https://npm.pkg.github.com/download/@r4pidjs/r4/0.0.1-alpha.5/eedfb99309f34a7c8ba74caa2a4cba78fc431dfb}
     engines: {node: '>=26'}
     hasBin: true
     peerDependencies:
@@ -402,25 +402,25 @@ snapshots:
     dependencies:
       playwright: 1.65.0
 
-  '@r4pidjs/r4-darwin-arm64@0.0.1-alpha.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@r4pidjs/r4-darwin-arm64@0.0.1-alpha.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optional: true
 
-  '@r4pidjs/r4-linux-x64@0.0.1-alpha.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@r4pidjs/r4-linux-x64@0.0.1-alpha.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optional: true
 
-  '@r4pidjs/r4@0.0.1-alpha.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@r4pidjs/r4@0.0.1-alpha.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      '@r4pidjs/r4-darwin-arm64': 0.0.1-alpha.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@r4pidjs/r4-linux-x64': 0.0.1-alpha.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@r4pidjs/r4-darwin-arm64': 0.0.1-alpha.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@r4pidjs/r4-linux-x64': 0.0.1-alpha.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
   '@rolldown/binding-android-arm-eabi@1.3.2':
     optional: true

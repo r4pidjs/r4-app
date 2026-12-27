@@ -141,3 +141,10 @@ Re-ran the same suites after the `v0.0.1-alpha.4` pin bump: 51 node tests, the
 dev-supervisor test, codegen checks, `pnpm typecheck`, `cargo fmt --check`, and
 11 Playwright tests pass. No new behavior differences were observed in the
 existing tests; measurements are in `benchmarks/results/alpha.4.json`.
+
+### alpha.5 check
+
+Re-ran the same suites after `v0.0.1-alpha.5`: 52 node tests, the dev-supervisor
+test, codegen checks, `pnpm typecheck`, `cargo fmt --check`, and 11 Playwright
+tests pass. No behavior differences were observed. Measurements are in
+`benchmarks/results/alpha.5.json`.
