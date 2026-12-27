@@ -1,0 +1,6 @@
+# Keep the Rust build out of the app root. r4's asset server walks the app root
+# to build the import map, so an app/target directory gets scanned into every
+# HTML response. Cargo reads config relative to the invocation directory; the
+# matching app/.cargo/config.toml only helps commands run from inside app/.
+[build]
+target-dir = "target"

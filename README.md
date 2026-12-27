@@ -1,12 +1,12 @@
 # R4 + React
 
-A React app rendered by the [r4](https://github.com/r4pidjs/r4) Rust runtime at `0.0.1-alpha.3`. Pages and layouts render in Rust through V8, React islands hydrate in the browser, and a small native Axum BFF serves `/api/*` beside the renderer.
+A React app rendered by the [r4](https://github.com/r4pidjs/r4) Rust runtime at `0.0.1-alpha.5`. Pages and layouts render in Rust through V8, React islands hydrate in the browser, and a small native Axum BFF serves `/api/*` beside the renderer.
 
 ## Layout
 
 ```text
 app/                       the r4 app root
-  Cargo.toml               app crate, r4 pinned to tag v0.0.1-alpha.3
+  Cargo.toml               app crate, r4 pinned to tag v0.0.1-alpha.5
   src/app.rs               routes!, pages, and the BFF handlers
   src/bin/app.rs           server entry
   src/bin/typegen.rs       app-linked typegen binary
@@ -88,7 +88,7 @@ curl -X POST http://127.0.0.1:3000/api/echo \
 ## Tests
 
 ```sh
-pnpm test          # 51 HTTP/behavior tests, 1 dev-supervisor test, codegen drift checks
+pnpm test          # 52 HTTP/behavior tests, 1 dev-supervisor test, codegen drift checks
 pnpm test:vrt      # 11 Playwright tests: 4 snapshots, 6 behavior, 1 e2e flow
 ```
 
@@ -108,7 +108,7 @@ Both suites start their own server (`/api/health` on the configured port), so no
 
 `benchmarks/run.mjs` records Lighthouse scores and `oha` load results for a
 release build. See [docs/benchmarks.md](docs/benchmarks.md) for the alpha.2 →
-alpha.3 comparison and [benchmarks/README.md](benchmarks/README.md) for the
+alpha.5 comparison and [benchmarks/README.md](benchmarks/README.md) for the
 harness and its options.
 
 ## Deploy
@@ -128,7 +128,7 @@ secret file, and the `r4-app-canary` and `r4-app-production` settings.
 `app/Cargo.toml` depends on the runtime as a git tag, matching the published CLI:
 
 ```toml
-r4 = { git = "https://github.com/r4pidjs/r4", tag = "v0.0.1-alpha.3" }
+r4 = { git = "https://github.com/r4pidjs/r4", tag = "v0.0.1-alpha.5" }
 ```
 
 The repository is private. The same token with `repo` scope lets cargo fetch the tag, and `read:packages` lets pnpm install the CLI.

@@ -1,14 +1,120 @@
-# r4 alpha.2 → alpha.3 benchmark
+# r4 upgrade benchmarks: alpha.2 → alpha.5
 
-Measured 2026-12-27 on an Apple M1 Max (10 logical CPUs, 64 GB RAM, macOS
-27.3.1). Base commit `9ddb8b4` (r4 `v0.0.1-alpha.2`). Upgrade: r4
-`v0.0.1-alpha.3`, the latest tag and npm release at measurement time.
+Measured 2026-12-27/28 on an Apple M1 Max (10 logical CPUs, 64 GB RAM, macOS
+27.3.1). This report holds the current alpha.5 re-measurement first, then the
+alpha.4 and alpha.3 upgrade records. All numbers come from `benchmarks/run.mjs`
+unless a section says otherwise.
 
-This report compares the app before the upgrade with the same app after the
-upgrade and its app-side stylesheet-cache fix. All numbers come from
-`benchmarks/run.mjs` unless a section says otherwise.
+## alpha.5 — compile-path fix (latest)
 
-## At a glance
+r4 `v0.0.1-alpha.5` fixes the alpha.4 compile-path regression and adds shared,
+bounded asset caches. `validated_file()` now returns the opened handle on a
+cache miss so `load()` reads that descriptor instead of opening the file again;
+validation and compiled caches are shared across `AssetServer` instances for
+the same root. No app-side workaround is involved.
+
+| Scenario | alpha.2 baseline | alpha.4 | alpha.5 | alpha.5 vs alpha.4 |
+| --- | ---: | ---: | ---: | ---: |
+| ssr-uncached | 1,980.4 | 3,794.2 | 13,419.2 | +253.7% |
+| ssr-cached | 2,131.1 | 4,144.0 | 37,917.3 | +815.0% |
+| stream | 14,673.1 | 13,827.6 | 11,732.1 | −15.2% |
+| api-health | 80,639.2 | 83,123.3 | 82,651.6 | −0.6% |
+| static-stylesheet | 68,998.4 | 76,351.4 | 83,183.3 | +8.9% |
+
+Medians of 3 runs (16 connections, 10s after 2s warm-up), from
+`benchmarks/results/alpha.5.json`; all 15 load runs had success rate 1 and zero
+warnings. Versus the alpha.2 baseline the final tree is +577.6% uncached SSR,
++1679.2% cached SSR, +20.6% static CSS and +2.5% `/api/health`; stream is
+−20.0% in this run. Lighthouse scores stay 100 for Performance / Accessibility
+/ Best Practices (SEO 91; 90 for `/stream`); server response time is 4/0/1/0/2
+ms vs alpha.4's 7/4/6/1/4 ms.
+
+A same-conditions paired probe (`benchmarks/results/alpha.4-vs-alpha.5-probe.json`:
+3 rounds, 4s, 16 connections, alternating order) confirms the fix:
+
+| Scenario | alpha.4 req/s | alpha.5 req/s | change | CPU ms/req α4 → α5 |
+| --- | ---: | ---: | ---: | ---: |
+| ssr-cached | 4,423.7 | 48,688.7 | +1000.6% | 0.587 → 0.145 (−75.3%) |
+| ssr-uncached | 3,910.9 | 15,787.2 | +303.7% | 1.015 → 0.498 (−50.9%) |
+| stream | 15,180.2 | 14,719.8 | −3.0% | 0.495 → 0.508 (+2.6%) |
+| api-health | 86,531.1 | 89,620.3 | +3.6% | 0.031 → 0.031 |
+| static-stylesheet | 84,080.7 | 82,775.6 | −1.6% | 0.047 → 0.047 |
+
+The alpha.4 regression is fixed. A stream-only follow-up on alpha.5
+(`benchmarks/results/alpha.5-stream-recheck.json`; 3 trials, same harness
+options) gave 14,284.1, 15,256.4 and 14,809 req/s, median 14,809. That is above
+the alpha.4 full-run median (13,827.6) and in the alpha.2 baseline range, so the
+full-run stream −15.2% did not reproduce. The paired probe still measured a
+small stream delta: −3.0% throughput and +2.6% CPU per request.
+
+The remaining small movements are quality-gate flags: peak RSS `ssr-cached`
+115.4 → 121.1 MiB (+4.9%), with smaller increases on three other scenarios and
+stream lower; release binary 85,484,608 → 85,504,208 B (+19,600 B, +0.02%; app
+manifest 266 → 285 B; server bundle unchanged); desktop LCP 169.3 → 171.4 ms
+(+1.2%). The owner accepted these remaining flags after review on 2026-12-28
+and asked to proceed.
+
+Provenance: `alpha.5.json` was recorded before the alpha.5 pin was committed.
+Its `git.commit` is therefore `e2400d5`, and `git.status` lists the six edited
+source/pin files that became `88f2af9`. No app code changed after that capture.
+The stream-only recheck was recorded at clean `88f2af9`.
+
+
+## alpha.4 — asset-validation cache fix
+
+r4 `v0.0.1-alpha.4` adds an asset-validation cache. Repinning the app to it
+and rerunning the same harness confirmed that the static-stylesheet
+regression is fixed, but page SSR regressed versus alpha.3.
+
+| Scenario | alpha.2 baseline | alpha.4 | change | p50 ms before → after |
+| --- | ---: | ---: | ---: | ---: |
+| ssr-uncached | 1,980.4 | 3,794.2 | +91.6% | 7.88 → 3.99 |
+| ssr-cached | 2,131.1 | 4,144.0 | +94.5% | 7.56 → 3.80 |
+| stream | 14,673.1 | 13,827.6 | −5.8% | 0.79 → 0.85 |
+| api-health | 80,639.2 | 83,123.3 | +3.1% | 0.19 → 0.18 |
+| static-stylesheet | 68,998.4 | 76,351.4 | +10.7% | 0.21 → 0.20 |
+
+Medians of 3 runs (16 connections, 10s window after 2s warm-up), from
+`benchmarks/results/alpha.4.json` against `benchmarks/results/alpha.2.json`.
+All 15 load runs had success rate 1 and zero warnings. Lighthouse scores stay
+at 100 for Performance / Accessibility / Best Practices on every scenario
+(SEO 91; 90 for `/stream`). Lighthouse server response time falls from
+9/5/4/0/10 ms on the baseline to 7/4/6/1/4 ms on mobile-home,
+mobile-home-cached, mobile-about, mobile-stream and desktop-home.
+
+The static-stylesheet regression is fixed: 3,253.4 req/s on alpha.3 →
+76,351.4 req/s, now 10.7% above the alpha.2 baseline (p50 4.86 → 0.20 ms).
+
+Page SSR, however, regressed versus alpha.3 with the existing
+`shared_stylesheets` cache: alpha.3 was 5,873.5 uncached and 7,035.3 cached;
+alpha.4 is 3,794.2 and 4,144.0. A paired alpha.3/alpha.4 probe
+(`benchmarks/results/alpha.3-vs-alpha.4-probe.json`: 3 rounds, 4s, 16
+connections, alternating order) confirms the delta: cached SSR 7,299.4 →
+4,429.3 req/s and CPU 0.402 → 0.587 ms/request; uncached 4,902.6 → 3,835.3
+and CPU 0.815 → 0.946. Stream (14,248 → 14,052) and API health were within
+noise.
+
+The cause is the app still calling `islands_url(&assets)` on every request.
+`islands_url` compiles the island registry to read its fingerprint. In
+alpha.4, `compile()` first calls the new `validated_file()` (a
+`symlink_metadata` check, then `open_asset()` plus metadata), then `load()` opens
+and reads the file again. `asset_server(state)` creates a fresh `AssetServer` per
+request, so its validation cache never gets a hit; alpha.3 only did one
+`open_asset` for this compile.
+
+This SSR overhead was fixed in alpha.5 above; no app-side workaround was applied
+to alpha.4.
+
+---
+
+
+## alpha.3 upgrade — historical measurement
+
+Measured 2026-12-27. Base commit `9ddb8b4` (r4 `v0.0.1-alpha.2`). Upgrade: r4
+`v0.0.1-alpha.3`. This section compares the app before the upgrade with the
+same app after the upgrade and its app-side stylesheet-cache fix.
+
+## alpha.3 at a glance
 
 - **Lighthouse scores did not change.** Performance, accessibility, and best
   practices are 100 for every measured page/scenario on both versions. SEO is

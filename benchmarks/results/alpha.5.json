@@ -1,0 +1,808 @@
+{
+  "schema": 1,
+  "label": "alpha.5",
+  "generatedAt": "2026-12-27T17:15:14.474Z",
+  "r4": {
+    "cargoTag": "v0.0.1-alpha.5",
+    "npm": "0.0.1-alpha.5",
+    "workspaceReleaseAgeExclusions": [
+      "0.0.1-alpha.5"
+    ]
+  },
+  "git": {
+    "commit": "e2400d549713b5b622e46de7d747793dda29856f",
+    "branch": "chore/r4-alpha.4-benchmark",
+    "status": "M README.md\n M app/Cargo.lock\n M app/Cargo.toml\n M package.json\n M pnpm-lock.yaml\n M pnpm-workspace.yaml"
+  },
+  "environment": {
+    "os": "darwin 27.3.0",
+    "arch": "arm64",
+    "cpu": "Apple M1 Max",
+    "logicalCpus": 10,
+    "memoryBytes": 68719476736,
+    "node": "v26.15.1",
+    "pnpm": "12.31.0",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05) (Homebrew)",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25) (Homebrew)",
+    "oha": "oha 1.17.0",
+    "lighthouse": "13.9.1",
+    "chrome": "Google Chrome for Testing 158.0.8127.18",
+    "chromePath": "/Users/rongsen/Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "renderWorkersEnv": null
+  },
+  "artifacts": {
+    "releaseBinary": {
+      "path": "target/release/app",
+      "bytes": 85504208,
+      "sha256": "ab90a229dfd68a93e2e73472669d7d013a3497989ece778cb053d3c4b3456625"
+    },
+    "serverBundle": {
+      "path": "app/bundle.js",
+      "bytes": 501971,
+      "sha256": "14932a94367a6d4e639f7ba78035b84b69001b498cc4fbf1c10baf47f4f99275"
+    },
+    "appManifest": {
+      "path": "app/.r4/manifest.json",
+      "bytes": 285,
+      "sha256": "fdd6acfb8ef1ca8ff0f91c9a333a104bc6f760725ac0ad80f4b9f86dd5980837"
+    }
+  },
+  "lighthouse": {
+    "tool": "13.9.1",
+    "chrome": "Google Chrome for Testing 158.0.8127.18",
+    "runs": 3,
+    "warmupRunsDiscarded": 1,
+    "scenarios": {
+      "mobile-home": {
+        "description": "Home page, fresh SSR render (unique query per run)",
+        "formFactor": "mobile",
+        "path": "/",
+        "cacheBust": true,
+        "runs": [
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 635.3,
+            "lcpMs": 635.3,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 635.3,
+            "serverResponseTimeMs": 4,
+            "totalByteWeightBytes": 250296
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 634.4,
+            "lcpMs": 634.4,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 634.4,
+            "serverResponseTimeMs": 4,
+            "totalByteWeightBytes": 250297
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 633.3,
+            "lcpMs": 633.3,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 633.3,
+            "serverResponseTimeMs": 6,
+            "totalByteWeightBytes": 250297
+          }
+        ],
+        "median": {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 91,
+          "fcpMs": 634.4,
+          "lcpMs": 634.4,
+          "tbtMs": 0,
+          "cls": 0,
+          "speedIndexMs": 634.4,
+          "serverResponseTimeMs": 4,
+          "totalByteWeightBytes": 250297
+        }
+      },
+      "mobile-home-cached": {
+        "description": "Home page after the ISR page cache was warmed",
+        "formFactor": "mobile",
+        "path": "/",
+        "cacheBust": false,
+        "runs": [
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 613.2,
+            "lcpMs": 613.2,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 613.2,
+            "serverResponseTimeMs": 1,
+            "totalByteWeightBytes": 250299
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 612.3,
+            "lcpMs": 612.3,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 612.3,
+            "serverResponseTimeMs": 0,
+            "totalByteWeightBytes": 250299
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 613.3,
+            "lcpMs": 613.3,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 613.3,
+            "serverResponseTimeMs": 0,
+            "totalByteWeightBytes": 250299
+          }
+        ],
+        "median": {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 91,
+          "fcpMs": 613.2,
+          "lcpMs": 613.2,
+          "tbtMs": 0,
+          "cls": 0,
+          "speedIndexMs": 613.2,
+          "serverResponseTimeMs": 0,
+          "totalByteWeightBytes": 250299
+        }
+      },
+      "mobile-about": {
+        "description": "About page, fresh SSR render (unique query per run)",
+        "formFactor": "mobile",
+        "path": "/about",
+        "cacheBust": true,
+        "runs": [
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 637.2,
+            "lcpMs": 637.2,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 637.2,
+            "serverResponseTimeMs": 1,
+            "totalByteWeightBytes": 14352
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 613.2,
+            "lcpMs": 613.2,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 613.2,
+            "serverResponseTimeMs": 1,
+            "totalByteWeightBytes": 14352
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 614.4,
+            "lcpMs": 614.4,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 614.4,
+            "serverResponseTimeMs": 1,
+            "totalByteWeightBytes": 14352
+          }
+        ],
+        "median": {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 91,
+          "fcpMs": 614.4,
+          "lcpMs": 614.4,
+          "tbtMs": 0,
+          "cls": 0,
+          "speedIndexMs": 614.4,
+          "serverResponseTimeMs": 1,
+          "totalByteWeightBytes": 14352
+        }
+      },
+      "mobile-stream": {
+        "description": "Streamed SSR page (unique query per run)",
+        "formFactor": "mobile",
+        "path": "/stream",
+        "cacheBust": true,
+        "runs": [
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 90,
+            "fcpMs": 620.2,
+            "lcpMs": 620.2,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 620.2,
+            "serverResponseTimeMs": 0,
+            "totalByteWeightBytes": 61841
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 90,
+            "fcpMs": 622.2,
+            "lcpMs": 622.2,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 622.2,
+            "serverResponseTimeMs": 0,
+            "totalByteWeightBytes": 61824
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 90,
+            "fcpMs": 621.3,
+            "lcpMs": 621.3,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 621.3,
+            "serverResponseTimeMs": 0,
+            "totalByteWeightBytes": 61824
+          }
+        ],
+        "median": {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 90,
+          "fcpMs": 621.3,
+          "lcpMs": 621.3,
+          "tbtMs": 0,
+          "cls": 0,
+          "speedIndexMs": 621.3,
+          "serverResponseTimeMs": 0,
+          "totalByteWeightBytes": 61824
+        }
+      },
+      "desktop-home": {
+        "description": "Home page, desktop preset, fresh SSR render",
+        "formFactor": "desktop",
+        "path": "/",
+        "cacheBust": true,
+        "runs": [
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 173.4,
+            "lcpMs": 173.4,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 173.4,
+            "serverResponseTimeMs": 2,
+            "totalByteWeightBytes": 250299
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 169.4,
+            "lcpMs": 169.4,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 169.4,
+            "serverResponseTimeMs": 2,
+            "totalByteWeightBytes": 250300
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 91,
+            "fcpMs": 171.4,
+            "lcpMs": 171.4,
+            "tbtMs": 0,
+            "cls": 0,
+            "speedIndexMs": 171.4,
+            "serverResponseTimeMs": 2,
+            "totalByteWeightBytes": 250300
+          }
+        ],
+        "median": {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 91,
+          "fcpMs": 171.4,
+          "lcpMs": 171.4,
+          "tbtMs": 0,
+          "cls": 0,
+          "speedIndexMs": 171.4,
+          "serverResponseTimeMs": 2,
+          "totalByteWeightBytes": 250300
+        }
+      }
+    }
+  },
+  "load": {
+    "tool": "oha 1.17.0",
+    "connections": 16,
+    "duration": "10s",
+    "warmup": "2s",
+    "runs": 3,
+    "scenarios": {
+      "ssr-uncached": {
+        "description": "GET / with a fresh 12-character query value per request (SSR, ISR miss)",
+        "runs": [
+          {
+            "requests": 149494,
+            "successRate": 1,
+            "rps": 14945.9,
+            "meanMs": 1.067,
+            "p50Ms": 0.736,
+            "p95Ms": 1.851,
+            "p99Ms": 5.309,
+            "status": {
+              "200": 149494
+            },
+            "errors": {},
+            "peakRssMiB": 286.9,
+            "renders": 149494,
+            "cacheHits": 0,
+            "cacheMisses": 149494,
+            "recycles": 173,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 134.6,
+            "warnings": []
+          },
+          {
+            "requests": 134242,
+            "successRate": 1,
+            "rps": 13419.2,
+            "meanMs": 1.189,
+            "p50Ms": 0.796,
+            "p95Ms": 2.228,
+            "p99Ms": 5.667,
+            "status": {
+              "200": 134242
+            },
+            "errors": {},
+            "peakRssMiB": 279.6,
+            "renders": 134242,
+            "cacheHits": 0,
+            "cacheMisses": 134242,
+            "recycles": 161,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 136.9,
+            "warnings": []
+          },
+          {
+            "requests": 127290,
+            "successRate": 1,
+            "rps": 12722.2,
+            "meanMs": 1.253,
+            "p50Ms": 0.812,
+            "p95Ms": 2.325,
+            "p99Ms": 6.395,
+            "status": {
+              "200": 127290
+            },
+            "errors": {},
+            "peakRssMiB": 290.4,
+            "renders": 127290,
+            "cacheHits": 0,
+            "cacheMisses": 127290,
+            "recycles": 151,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 125.9,
+            "warnings": []
+          }
+        ],
+        "median": {
+          "requests": 134242,
+          "successRate": 1,
+          "rps": 13419.2,
+          "meanMs": 1.189,
+          "p50Ms": 0.796,
+          "p95Ms": 2.228,
+          "p99Ms": 5.667,
+          "peakRssMiB": 286.9,
+          "renders": 134242,
+          "cacheHits": 0,
+          "cacheMisses": 134242,
+          "recycles": 161,
+          "rejected": 0,
+          "respawns": 0,
+          "startupMs": 134.6
+        }
+      },
+      "ssr-cached": {
+        "description": "GET / after one prime request, so every measured hit is an ISR cache hit",
+        "runs": [
+          {
+            "requests": 379255,
+            "successRate": 1,
+            "rps": 37917.3,
+            "meanMs": 0.42,
+            "p50Ms": 0.329,
+            "p95Ms": 0.881,
+            "p99Ms": 1.775,
+            "status": {
+              "200": 379255
+            },
+            "errors": {},
+            "peakRssMiB": 121.1,
+            "renders": 0,
+            "cacheHits": 379255,
+            "cacheMisses": 0,
+            "recycles": 0,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 128.2,
+            "warnings": []
+          },
+          {
+            "requests": 411885,
+            "successRate": 1,
+            "rps": 41180.2,
+            "meanMs": 0.387,
+            "p50Ms": 0.304,
+            "p95Ms": 0.786,
+            "p99Ms": 1.661,
+            "status": {
+              "200": 411885
+            },
+            "errors": {},
+            "peakRssMiB": 123.9,
+            "renders": 0,
+            "cacheHits": 411885,
+            "cacheMisses": 0,
+            "recycles": 0,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 150.3,
+            "warnings": []
+          },
+          {
+            "requests": 364432,
+            "successRate": 1,
+            "rps": 36434.6,
+            "meanMs": 0.437,
+            "p50Ms": 0.352,
+            "p95Ms": 0.854,
+            "p99Ms": 1.825,
+            "status": {
+              "200": 364432
+            },
+            "errors": {},
+            "peakRssMiB": 120.9,
+            "renders": 0,
+            "cacheHits": 364432,
+            "cacheMisses": 0,
+            "recycles": 0,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 130.7,
+            "warnings": []
+          }
+        ],
+        "median": {
+          "requests": 379255,
+          "successRate": 1,
+          "rps": 37917.3,
+          "meanMs": 0.42,
+          "p50Ms": 0.329,
+          "p95Ms": 0.854,
+          "p99Ms": 1.775,
+          "peakRssMiB": 121.1,
+          "renders": 0,
+          "cacheHits": 379255,
+          "cacheMisses": 0,
+          "recycles": 0,
+          "rejected": 0,
+          "respawns": 0,
+          "startupMs": 130.7
+        }
+      },
+      "stream": {
+        "description": "GET /stream (streamed SSR on every request)",
+        "runs": [
+          {
+            "requests": 125830,
+            "successRate": 1,
+            "rps": 12533.7,
+            "meanMs": 1.27,
+            "p50Ms": 0.896,
+            "p95Ms": 2.336,
+            "p99Ms": 6.275,
+            "status": {
+              "200": 125830
+            },
+            "errors": {},
+            "peakRssMiB": 301.2,
+            "renders": 125830,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 146,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 149.7,
+            "warnings": []
+          },
+          {
+            "requests": 117492,
+            "successRate": 1,
+            "rps": 11732.1,
+            "meanMs": 1.359,
+            "p50Ms": 0.936,
+            "p95Ms": 2.527,
+            "p99Ms": 7.198,
+            "status": {
+              "200": 117492
+            },
+            "errors": {},
+            "peakRssMiB": 309.3,
+            "renders": 117492,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 142,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 131,
+            "warnings": []
+          },
+          {
+            "requests": 116929,
+            "successRate": 1,
+            "rps": 11657,
+            "meanMs": 1.366,
+            "p50Ms": 0.922,
+            "p95Ms": 2.621,
+            "p99Ms": 7.638,
+            "status": {
+              "200": 116929
+            },
+            "errors": {},
+            "peakRssMiB": 308.6,
+            "renders": 116929,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 139,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 125.8,
+            "warnings": []
+          }
+        ],
+        "median": {
+          "requests": 117492,
+          "successRate": 1,
+          "rps": 11732.1,
+          "meanMs": 1.359,
+          "p50Ms": 0.922,
+          "p95Ms": 2.527,
+          "p99Ms": 7.198,
+          "peakRssMiB": 308.6,
+          "renders": 117492,
+          "cacheHits": 0,
+          "cacheMisses": 0,
+          "recycles": 142,
+          "rejected": 0,
+          "respawns": 0,
+          "startupMs": 131
+        }
+      },
+      "api-health": {
+        "description": "GET /api/health (native Axum handler, no renderer)",
+        "runs": [
+          {
+            "requests": 872128,
+            "successRate": 1,
+            "rps": 87185.8,
+            "meanMs": 0.182,
+            "p50Ms": 0.174,
+            "p95Ms": 0.248,
+            "p99Ms": 0.316,
+            "status": {
+              "200": 872128
+            },
+            "errors": {},
+            "peakRssMiB": 116.3,
+            "renders": 0,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 0,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 121.8,
+            "warnings": []
+          },
+          {
+            "requests": 792662,
+            "successRate": 1,
+            "rps": 79242.5,
+            "meanMs": 0.2,
+            "p50Ms": 0.186,
+            "p95Ms": 0.31,
+            "p99Ms": 0.467,
+            "status": {
+              "200": 792662
+            },
+            "errors": {},
+            "peakRssMiB": 114.1,
+            "renders": 0,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 0,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 123.3,
+            "warnings": []
+          },
+          {
+            "requests": 826641,
+            "successRate": 1,
+            "rps": 82651.6,
+            "meanMs": 0.192,
+            "p50Ms": 0.181,
+            "p95Ms": 0.276,
+            "p99Ms": 0.396,
+            "status": {
+              "200": 826641
+            },
+            "errors": {},
+            "peakRssMiB": 114.4,
+            "renders": 0,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 0,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 123.7,
+            "warnings": []
+          }
+        ],
+        "median": {
+          "requests": 826641,
+          "successRate": 1,
+          "rps": 82651.6,
+          "meanMs": 0.192,
+          "p50Ms": 0.181,
+          "p95Ms": 0.276,
+          "p99Ms": 0.396,
+          "peakRssMiB": 114.4,
+          "renders": 0,
+          "cacheHits": 0,
+          "cacheMisses": 0,
+          "recycles": 0,
+          "rejected": 0,
+          "respawns": 0,
+          "startupMs": 123.3
+        }
+      },
+      "static-stylesheet": {
+        "description": "GET the fingerprinted stylesheet from /__assets/import-map.json",
+        "runs": [
+          {
+            "requests": 776795,
+            "successRate": 1,
+            "rps": 77660.1,
+            "meanMs": 0.204,
+            "p50Ms": 0.196,
+            "p95Ms": 0.301,
+            "p99Ms": 0.387,
+            "status": {
+              "200": 776795
+            },
+            "errors": {},
+            "peakRssMiB": 115.2,
+            "renders": 0,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 0,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 171.3,
+            "warnings": []
+          },
+          {
+            "requests": 834254,
+            "successRate": 1,
+            "rps": 83411.2,
+            "meanMs": 0.19,
+            "p50Ms": 0.184,
+            "p95Ms": 0.273,
+            "p99Ms": 0.335,
+            "status": {
+              "200": 834254
+            },
+            "errors": {},
+            "peakRssMiB": 118.4,
+            "renders": 0,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 0,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 120.9,
+            "warnings": []
+          },
+          {
+            "requests": 832057,
+            "successRate": 1,
+            "rps": 83183.3,
+            "meanMs": 0.191,
+            "p50Ms": 0.183,
+            "p95Ms": 0.277,
+            "p99Ms": 0.349,
+            "status": {
+              "200": 832057
+            },
+            "errors": {},
+            "peakRssMiB": 120.3,
+            "renders": 0,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 0,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 115.4,
+            "warnings": []
+          }
+        ],
+        "median": {
+          "requests": 832057,
+          "successRate": 1,
+          "rps": 83183.3,
+          "meanMs": 0.191,
+          "p50Ms": 0.184,
+          "p95Ms": 0.277,
+          "p99Ms": 0.349,
+          "peakRssMiB": 118.4,
+          "renders": 0,
+          "cacheHits": 0,
+          "cacheMisses": 0,
+          "recycles": 0,
+          "rejected": 0,
+          "respawns": 0,
+          "startupMs": 120.9
+        }
+      }
+    }
+  },
+  "elapsedSeconds": 294.2
+}

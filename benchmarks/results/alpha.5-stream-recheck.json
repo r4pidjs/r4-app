@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "label": "alpha.5-stream-recheck",
+  "generatedAt": "2026-12-27T17:37:10.022Z",
+  "r4": {
+    "cargoTag": "v0.0.1-alpha.5",
+    "npm": "0.0.1-alpha.5",
+    "workspaceReleaseAgeExclusions": [
+      "0.0.1-alpha.5"
+    ]
+  },
+  "git": {
+    "commit": "88f2af9d1e32699ad9ad9da8885471f2f38c7267",
+    "branch": "chore/r4-alpha.4-benchmark",
+    "status": ""
+  },
+  "environment": {
+    "os": "darwin 27.3.0",
+    "arch": "arm64",
+    "cpu": "Apple M1 Max",
+    "logicalCpus": 10,
+    "memoryBytes": 68719476736,
+    "node": "v26.15.1",
+    "pnpm": "12.31.0",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05) (Homebrew)",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25) (Homebrew)",
+    "oha": "oha 1.17.0",
+    "lighthouse": null,
+    "chrome": null,
+    "chromePath": null,
+    "renderWorkersEnv": null
+  },
+  "artifacts": {
+    "releaseBinary": {
+      "path": "target/release/app",
+      "bytes": 85504208,
+      "sha256": "ab90a229dfd68a93e2e73472669d7d013a3497989ece778cb053d3c4b3456625"
+    },
+    "serverBundle": {
+      "path": "app/bundle.js",
+      "bytes": 501971,
+      "sha256": "14932a94367a6d4e639f7ba78035b84b69001b498cc4fbf1c10baf47f4f99275"
+    },
+    "appManifest": {
+      "path": "app/.r4/manifest.json",
+      "bytes": 285,
+      "sha256": "fdd6acfb8ef1ca8ff0f91c9a333a104bc6f760725ac0ad80f4b9f86dd5980837"
+    }
+  },
+  "lighthouse": null,
+  "load": {
+    "tool": "oha 1.17.0",
+    "connections": 16,
+    "duration": "10s",
+    "warmup": "2s",
+    "runs": 3,
+    "scenarios": {
+      "stream": {
+        "description": "GET /stream (streamed SSR on every request)",
+        "runs": [
+          {
+            "requests": 143343,
+            "successRate": 1,
+            "rps": 14284.1,
+            "meanMs": 1.114,
+            "p50Ms": 0.809,
+            "p95Ms": 2.104,
+            "p99Ms": 5.533,
+            "status": {
+              "200": 143343
+            },
+            "errors": {},
+            "peakRssMiB": 317.6,
+            "renders": 143343,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 172,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 141.7,
+            "warnings": []
+          },
+          {
+            "requests": 153112,
+            "successRate": 1,
+            "rps": 15256.4,
+            "meanMs": 1.043,
+            "p50Ms": 0.779,
+            "p95Ms": 1.942,
+            "p99Ms": 4.585,
+            "status": {
+              "200": 153112
+            },
+            "errors": {},
+            "peakRssMiB": 310.2,
+            "renders": 153112,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 180,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 119.4,
+            "warnings": []
+          },
+          {
+            "requests": 148130,
+            "successRate": 1,
+            "rps": 14809,
+            "meanMs": 1.078,
+            "p50Ms": 0.798,
+            "p95Ms": 2.023,
+            "p99Ms": 4.622,
+            "status": {
+              "200": 148130
+            },
+            "errors": {},
+            "peakRssMiB": 314.5,
+            "renders": 148130,
+            "cacheHits": 0,
+            "cacheMisses": 0,
+            "recycles": 174,
+            "rejected": 0,
+            "respawns": 0,
+            "startupMs": 111.1,
+            "warnings": []
+          }
+        ],
+        "median": {
+          "requests": 148130,
+          "successRate": 1,
+          "rps": 14809,
+          "meanMs": 1.078,
+          "p50Ms": 0.798,
+          "p95Ms": 2.023,
+          "p99Ms": 4.622,
+          "peakRssMiB": 314.5,
+          "renders": 148130,
+          "cacheHits": 0,
+          "cacheMisses": 0,
+          "recycles": 174,
+          "rejected": 0,
+          "respawns": 0,
+          "startupMs": 119.4
+        }
+      }
+    }
+  },
+  "elapsedSeconds": 36.9
+}

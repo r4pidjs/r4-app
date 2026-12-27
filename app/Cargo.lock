@@ -2485,8 +2485,8 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "r4"
-version = "0.0.1-alpha.3"
-source = "git+https://github.com/r4pidjs/r4?tag=v0.0.1-alpha.3#e3eeac99b90b0cc8e40d5f1d4e7778d39f7c139e"
+version = "0.0.1-alpha.5"
+source = "git+https://github.com/r4pidjs/r4?tag=v0.0.1-alpha.5#9331e4659b01040474edb609ec3d8ab22e052eae"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2517,7 +2517,7 @@ dependencies = [
 [[package]]
 name = "r4-macros"
 version = "0.0.0"
-source = "git+https://github.com/r4pidjs/r4?tag=v0.0.1-alpha.3#e3eeac99b90b0cc8e40d5f1d4e7778d39f7c139e"
+source = "git+https://github.com/r4pidjs/r4?tag=v0.0.1-alpha.5#9331e4659b01040474edb609ec3d8ab22e052eae"
 dependencies = [
  "proc-macro2",
  "quote",
