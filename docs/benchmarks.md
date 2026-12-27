@@ -40,14 +40,24 @@ A same-conditions paired probe (`benchmarks/results/alpha.4-vs-alpha.5-probe.jso
 | api-health | 86,531.1 | 89,620.3 | +3.6% | 0.031 → 0.031 |
 | static-stylesheet | 84,080.7 | 82,775.6 | −1.6% | 0.047 → 0.047 |
 
-The alpha.4 regression is fixed. Per `AGENTS.md`, the remaining small movements
-are flagged rather than called wins: full-run stream −15.2% (paired −3.0%) and
-paired stream CPU +2.6%; peak RSS `ssr-cached` 115.4 → 121.1 MiB (+4.9%), with
-smaller increases on three other scenarios and stream lower; release binary
-85,484,608 → 85,504,208 B (+19,600 B, +0.02%; app manifest 266 → 285 B; server
-bundle unchanged); desktop LCP 169.3 → 171.4 ms (+1.2%). These look like normal
-run-to-run or binary-size drift, but they are flagged for the user's call under
-the quality gate.
+The alpha.4 regression is fixed. A stream-only follow-up on alpha.5
+(`benchmarks/results/alpha.5-stream-recheck.json`; 3 trials, same harness
+options) gave 14,284.1, 15,256.4 and 14,809 req/s, median 14,809. That is above
+the alpha.4 full-run median (13,827.6) and in the alpha.2 baseline range, so the
+full-run stream −15.2% did not reproduce. The paired probe still measured a
+small stream delta: −3.0% throughput and +2.6% CPU per request.
+
+The remaining small movements are quality-gate flags: peak RSS `ssr-cached`
+115.4 → 121.1 MiB (+4.9%), with smaller increases on three other scenarios and
+stream lower; release binary 85,484,608 → 85,504,208 B (+19,600 B, +0.02%; app
+manifest 266 → 285 B; server bundle unchanged); desktop LCP 169.3 → 171.4 ms
+(+1.2%). The owner accepted these remaining flags after review on 2026-12-28
+and asked to proceed.
+
+Provenance: `alpha.5.json` was recorded before the alpha.5 pin was committed.
+Its `git.commit` is therefore `e2400d5`, and `git.status` lists the six edited
+source/pin files that became `88f2af9`. No app code changed after that capture.
+The stream-only recheck was recorded at clean `88f2af9`.
 
 
 ## alpha.4 — asset-validation cache fix
