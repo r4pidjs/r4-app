@@ -17,7 +17,8 @@ const stats = {
 const HASHED_SCRIPT = /\.[0-9a-f]{16}\.(?:js|css)$/;
 const HASHED_ROUTER = /^\/__r4\/router\.[0-9a-f]{16}\.js$/;
 const HASHED_ROUTES = /^\/routes\.[0-9a-f]{16}\.json$/;
-const ICON = /^\/(?:favicon\.ico|apple-touch-icon(?:-precomposed)?\.png|icon\.svg|logo\.svg)$/;
+const ICON = /^\/(?:favicon\.ico|apple-touch-icon(?:-precomposed)?\.png|r4-logo\.png)$/;
+const SNAPSHOT_PREFIXES = ["/__pages", "/__crawlers", "/__markdown"];
 
 function securityHeaders(headers = new Headers()) {
   for (const [name, value] of Object.entries(site.headers)) {
@@ -66,6 +67,19 @@ function escapeHtml(value) {
 
 function nowSeconds() {
   return Math.floor(Date.now() / 1000);
+}
+
+function acceptsMarkdown(header) {
+  return header.split(",").some(entry => {
+    const [media, ...params] = entry.split(";").map(part => part.trim().toLowerCase());
+
+    if (media !== "text/markdown") {
+      return false;
+    }
+
+    const quality = params.find(param => param.startsWith("q="));
+    return quality === undefined || Number(quality.slice(2)) > 0;
+  });
 }
 
 async function fetchAsset(env, url, init = {}) {
@@ -131,6 +145,7 @@ async function serveMarkdown(request, env, markdown) {
   const headers = new Headers({
     "content-type": "text/markdown; charset=utf-8",
     "cache-control": "public, max-age=300, stale-while-revalidate=600",
+    vary: "Accept",
   });
   securityHeaders(headers);
 
@@ -367,7 +382,7 @@ async function route(request, env, url) {
   const pathname = url.pathname;
 
   // Snapshot internals are not public paths.
-  if (pathname === "/__pages" || pathname.startsWith("/__pages/") || pathname === "/__crawlers" || pathname.startsWith("/__crawlers/")) {
+  if (SNAPSHOT_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"))) {
     return serveNotFound(request, env, pathname);
   }
 
@@ -380,9 +395,7 @@ async function route(request, env, url) {
   const page = site.pages[pathname];
 
   if (page) {
-    const acceptsMarkdown = (request.headers.get("accept") ?? "").toLowerCase().includes("text/markdown");
-
-    if ((request.method === "GET" || request.method === "HEAD") && acceptsMarkdown && site.markdown[pathname]) {
+    if ((request.method === "GET" || request.method === "HEAD") && acceptsMarkdown(request.headers.get("accept") ?? "") && site.markdown[pathname]) {
       return serveMarkdown(request, env, site.markdown[pathname]);
     }
 

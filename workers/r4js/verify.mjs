@@ -257,6 +257,9 @@ await check("markdown mirrors, content negotiation and agent discovery", async (
   expect(negotiated.response.status === 200, "negotiated markdown status");
   expect((negotiated.response.headers.get("content-type") ?? "").startsWith("text/markdown"), "negotiated content-type");
   expect(negotiated.body.startsWith("# Typed RPC, access and sessions\n"), "negotiated markdown heading");
+  expect((negotiated.response.headers.get("vary") ?? "").toLowerCase().includes("accept"), "negotiated Vary Accept");
+  const refused = await text("/docs/api/rpc", { headers: { accept: "text/markdown;q=0" } });
+  expect((refused.response.headers.get("content-type") ?? "").startsWith("text/html"), "q=0 stays HTML");
 
   const page = await text("/");
   const linkHeader = page.response.headers.get("link") ?? "";
@@ -295,12 +298,12 @@ await check("404 page is dynamic and snapshot internals stay private", async () 
   expect(missing.body.includes("<code>/no-such-page-"), "404 path substitution");
   expect((missing.response.headers.get("cache-control") ?? "").includes("no-store"), "404 no-store");
 
-  for (const hidden of ["/__pages/home.html", "/__crawlers/robots.txt", "/__assets/bundle.js", "/__assets/web/pages/home.tsx"]) {
+  for (const hidden of ["/__pages/home.html", "/__crawlers/robots.txt", "/__markdown/home.md", "/__assets/bundle.js", "/__assets/web/pages/home.tsx"]) {
     const r = await text(hidden);
     expect(r.response.status === 404, hidden + " status " + r.response.status);
     expect(r.body.includes("That path is not in the manifest."), hidden + " did not return the 404 page");
   }
-  return "dynamic path; five server-only/internal paths blocked";
+  return "dynamic path; five blocked snapshot/internal paths";
 });
 
 await check("stable and fingerprinted assets use the right cache policy", async () => {
@@ -326,6 +329,7 @@ await check("official r4 brand and theme assets", async () => {
 
   const logo = await get("/r4-logo.png");
   expect(logo.status === 200 && (logo.headers.get("content-type") ?? "").startsWith("image/png"), "official logo response");
+  expect((logo.headers.get("cache-control") ?? "").includes("max-age=86400"), "official logo cache-control");
   const theme = await text("/theme.js");
   expect(theme.response.status === 200, "theme.js status");
   expect(theme.body.includes("document.startViewTransition") && theme.body.includes("localStorage"), "theme.js behaviour");

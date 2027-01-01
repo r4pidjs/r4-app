@@ -160,6 +160,7 @@ test("public pages have unique titles, canonical route state, and no inline styl
     assert.doesNotMatch(html, /\sstyle="/, path + " must not rely on inline styles");
     assert.match(html, /<meta property="og:title"/, path);
     assert.match(html, /<meta name="twitter:title"/, path);
+    assert.ok(html.includes('data-description="' + description + '"'), path + " root carries the description for client navigation");
   }
 });
 

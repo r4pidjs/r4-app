@@ -109,6 +109,31 @@ test("client navigation swaps server HTML without a page reload", async ({ page 
   expect(await page.evaluate(() => (window as { __probe?: string }).__probe)).toBe("kept");
 });
 
+test("client navigation refreshes per-page description and social metadata", async ({ page }) => {
+  await page.goto("/");
+  const description = page.locator('meta[name="description"]');
+  const homeDescription = await description.getAttribute("content");
+  await expect(page).toHaveTitle("r4 — Rust SSR for React 19");
+
+  const primary = page.getByRole("navigation", { name: "Primary" });
+  await primary.getByRole("link", { name: "Docs", exact: true }).click();
+  await expect(page).toHaveURL(/\/docs$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Documentation");
+  await expect(page).toHaveTitle("Documentation — r4");
+  const docsDescription = await description.getAttribute("content");
+  expect(docsDescription).not.toBe(homeDescription);
+  expect(docsDescription).toContain("Documentation for r4");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Documentation — r4");
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", docsDescription ?? "");
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute("content", "Documentation — r4");
+  await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute("content", docsDescription ?? "");
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveTitle("r4 — Rust SSR for React 19");
+  await expect(description).toHaveAttribute("content", homeDescription ?? "");
+});
+
 test("browser back and forward replay client navigation", async ({ page }) => {
   await page.goto("/");
 
@@ -149,6 +174,21 @@ test("guide AI prompt is visible and Copy prompt copies its exact text", async (
   await copy.click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   expect((await page.evaluate(() => navigator.clipboard.readText())).trim()).toBe(text);
+});
+
+test("prompt copy feedback resets independently per button", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/docs/getting-started");
+
+  const prompt = page.locator("[data-agent-prompt]");
+  await prompt.evaluate(node => node.insertAdjacentHTML("afterend", node.outerHTML));
+
+  const buttons = page.getByRole("button", { name: "Copy prompt" });
+  await expect(buttons).toHaveCount(2);
+  await buttons.nth(0).click();
+  await buttons.nth(1).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toHaveCount(2);
+  await expect(buttons).toHaveCount(2, { timeout: 5000 });
 });
 
 test("the counter responds to keyboard activation", async ({ page }) => {

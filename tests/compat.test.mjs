@@ -106,7 +106,7 @@ test("home document keeps the complete site shell markup", async () => {
   assert.match(router[3], /^\/routes\.[0-9a-f]{16}\.json$/);
 
   assert.match(html, /<a class="skip-link" href="#main">Skip to content<\/a>/);
-  assert.match(html, /<div data-r4-root=""><header class="site-header">/);
+  assert.match(html, /<div data-r4-root="" data-description="[^"]+"><header class="site-header">/);
   assert.match(html, /<main class="site-main" id="main">/);
   assert.match(html, /<footer class="site-footer">/);
   assert.match(html, /class="brand"/);

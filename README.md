@@ -33,7 +33,7 @@ Beyond the requested topics, the site adds architecture, comparison, FAQ, roadma
 - **Rust/TypeScript boundary.** `#[rpc("bff.greet")]` plus ts-rs typegen produce `.r4/rpc.ts`, `web/bindings/*.ts` and the generated client. The `greet` island calls the generated client; `bff` reads `/api/health` and `/api/metrics` from native Axum handlers.
 - **No front-end dependencies added.** The site uses system fonts, inline SVG icons, plain CSS, React 19 server rendering and zero third-party UI, analytics or icon packages. No web fonts are fetched.
 - **Cache policy.** Home is `public, max-age=120, stale-while-revalidate=300`; content and the demo are `public, max-age=300, stale-while-revalidate=600` with `Cache-Tag: content` on content pages. Streams bypass ISR; 404 is `no-store`.
-- **Server bundle minified.** `app/web/build.mjs` enables Rolldown minification for the V8 server bundle. After the redesign it was 581,045 B (762,118 B before; baseline app: 501,971 B). With the guide prompts, N-isolate architecture and CPU/RSS benchmark content it is 593,792 B.
+- **Server bundle minified.** `app/web/build.mjs` enables Rolldown minification for the V8 server bundle. After the redesign it was 581,045 B (762,118 B before; baseline app: 501,971 B). With the guide prompts, N-isolate architecture, CPU/RSS benchmark content and review fixes it is 593,813 B.
 
 ### Project layout
 
@@ -162,7 +162,7 @@ See [docs/redesign.md](docs/redesign.md) and [docs/cloudflare.md](docs/cloudflar
 
 ```sh
 pnpm test        # 69 Node tests + 1 dev-supervisor test + view/typegen drift checks
-pnpm test:vrt    # 34 Playwright tests
+pnpm test:vrt    # 36 Playwright tests
 ```
 
 - `tests/http.test.mjs` and `tests/features.test.mjs` cover page rendering, the manifest, ISR, security headers, assets, typed RPC, streaming and the island-free home.
@@ -176,7 +176,7 @@ pnpm test:vrt    # 34 Playwright tests
 
 The committed reports are in [docs/benchmarks.md](docs/benchmarks.md), with harness details in [benchmarks/README.md](benchmarks/README.md). The site presents the equivalent-app SSR smoke test, a 2027-01-01 CPU/peak-RSS probe (raw data: `benchmarks/results/equivalent-app-cpu-mem.json`) and this app's alpha.5 CPU/RSS plus alpha.2 → alpha.5 load history on `/benchmarks`, with method, hardware, dates and caveats. The new probe measured 35,611 req/s, 0.135 ms CPU/request and 136.8 MiB peak RSS for r4's 10-lane target; the three Node targets peaked at 274–291 MiB. Those are local single-host snapshots, not a framework verdict and not comparable to r4's internal microbenchmarks.
 
-The original content-driven quality-gate review is at the end of [docs/website-plan.md](docs/website-plan.md). The 2026-12-31 redesign reduced main-content text by about 45%. With the exact theme, guide prompts, N-isolate architecture and CPU/RSS benchmark additions, the server bundle is 593,792 B (581,045 B after the redesign; 762,118 B before it), home HTML is 28,362 B (27,507 B after the redesign; 50,974 B before it), served CSS is 37,024 B raw / 7,554 B gzip (32,937 B / 7,067 B after the redesign; 54,214 B / 11,253 B before it), source CSS is 46,549 B, `theme.js` is 3,100 B, and the Cloudflare snapshot carries 802,164 B of page HTML and 313,429 B of assets. The exact-theme step added 3.0 KB source CSS and a 2.2 KB script; the guide prompt copy button adds 1.5 KB source CSS and brings the script to 3.1 KB. See [docs/theme.md](docs/theme.md) for the per-metric accounting.
+The original content-driven quality-gate review is at the end of [docs/website-plan.md](docs/website-plan.md). The 2026-12-31 redesign reduced main-content text by about 45%. With the exact theme, guide prompts, N-isolate architecture, CPU/RSS benchmark additions and review fixes, the server bundle is 593,813 B (581,045 B after the redesign; 762,118 B before it), home HTML is 28,534 B (27,507 B after the redesign; 50,974 B before it), served CSS is 37,024 B raw / 7,554 B gzip (32,937 B / 7,067 B after the redesign; 54,214 B / 11,253 B before it), source CSS is 46,549 B, `theme.js` is 3,780 B, and the Cloudflare snapshot carries 806,571 B of page HTML and 314,109 B of assets. The exact-theme step added 3.0 KB source CSS and a 2.2 KB script; the guide prompt copy button adds 1.5 KB source CSS, and the copy and metadata-sync handlers bring the script to 3.8 KB. See [docs/theme.md](docs/theme.md) for the per-metric accounting.
 
 ## Deploy
 

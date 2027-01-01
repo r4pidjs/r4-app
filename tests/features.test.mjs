@@ -252,7 +252,7 @@ test("the stream route forwards the V8 render stream", async () => {
 test("the document shell wires metadata, versioned assets, and no islands on home", async () => {
   const html = await (await fetch(BASE + "/")).text();
 
-  assert.match(html, /<div data-r4-root="">/);
+  assert.match(html, /<div data-r4-root="" data-description="[^"]+">/);
   assert.match(html, /<meta name="color-scheme" content="light dark"\/>/);
   assert.match(html, /<script src="\/theme\.js"><\/script>/);
   assert.match(html, /<meta name="description" content="[^"]+"/);

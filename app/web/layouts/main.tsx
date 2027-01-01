@@ -76,7 +76,7 @@ export function Main({
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <div data-r4-root="">
+        <div data-r4-root="" data-description={description}>
           <SiteHeader path={path} />
           <main className="site-main" id="main">
             {children}

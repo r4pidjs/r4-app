@@ -31,6 +31,24 @@
 
   paint(initial);
 
+  window.addEventListener("r4:page", () => {
+    const description = document.querySelector("[data-r4-root]")?.getAttribute("data-description");
+
+    if (!description) {
+      return;
+    }
+
+    for (const [selector, content] of [
+      ['meta[name="description"]', description],
+      ['meta[property="og:title"]', document.title],
+      ['meta[property="og:description"]', description],
+      ['meta[name="twitter:title"]', document.title],
+      ['meta[name="twitter:description"]', description],
+    ]) {
+      document.querySelector(selector)?.setAttribute("content", content);
+    }
+  });
+
   function commit(theme) {
     paint(theme);
 
@@ -56,7 +74,7 @@
     commit(theme);
   }
 
-  let copyReset = null;
+  const copyResets = new WeakMap();
 
   document.addEventListener("click", event => {
     const target = event.target instanceof Element ? event.target : null;
@@ -79,11 +97,12 @@
     const code = copyButton.closest("[data-agent-prompt]")?.querySelector(".agent-prompt__text code");
     const text = code ? code.textContent || "" : "";
     const finish = message => {
+      window.clearTimeout(copyResets.get(copyButton));
       copyButton.textContent = message;
-      window.clearTimeout(copyReset);
-      copyReset = window.setTimeout(() => {
+      copyResets.set(copyButton, window.setTimeout(() => {
         copyButton.textContent = "Copy prompt";
-      }, 1600);
+        copyResets.delete(copyButton);
+      }, 1600));
     };
 
     if (!text || !navigator.clipboard || !navigator.clipboard.writeText) {
