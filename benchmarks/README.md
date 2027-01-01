@@ -2,7 +2,9 @@
 
 `benchmarks/run.mjs` captures a repeatable performance snapshot of the current
 release build. The committed results and the alpha.2 → alpha.5 comparison are in
-[docs/benchmarks.md](../docs/benchmarks.md).
+[docs/benchmarks.md](../docs/benchmarks.md). The separate 2027-01-01 equivalent-app
+CPU/peak-RSS probe is in `benchmarks/results/equivalent-app-cpu-mem.json`; its method and table
+are in [docs/benchmarks.md](../docs/benchmarks.md#equivalent-app-cpu-and-peak-rss-probe-2027-01-01).
 
 ## What it measures
 

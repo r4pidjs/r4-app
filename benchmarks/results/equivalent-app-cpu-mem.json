@@ -1,0 +1,374 @@
+{
+  "schema": 1,
+  "name": "equivalent-app CPU and peak RSS probe",
+  "date": "2027-01-01T01:22:58.485457+00:00",
+  "host": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "logicalCpus": 10,
+  "method": {
+    "load": "oha 1.17.0, 32 connections, 2 worker threads, compression disabled, Accept: text/html, GET /cart",
+    "duration": "10s per target per round",
+    "warmup": "3s per target",
+    "gap": "1.5s",
+    "rounds": 3,
+    "order": "rotated: r4-10, r4-1, remix3, astro, rr8",
+    "servers": "all five servers running during the probe (as in the original equivalent-app run)",
+    "cpu": "process user+system CPU time from ps -o time= before and after each 10s load, divided by request count; median of three rounds",
+    "memory": "peak RSS sampled at 50ms from ps -o rss= for the listening server process during each load; median of three rounds",
+    "note": "supplementary probe; absolute numbers vary with background load, RSS sampling and process state. Not a framework verdict."
+  },
+  "summary": {
+    "r4-10": {
+      "label": "r4, 10 V8 workers",
+      "rpsMedian": 35611.3,
+      "rpsTrials": [
+        32060.0,
+        37896.0,
+        35611.3
+      ],
+      "p50MsMedian": 0.67,
+      "p99MsMedian": 4.38,
+      "cpuMsPerRequestMedian": 0.135,
+      "cpuMsPerRequestTrials": [
+        0.135,
+        0.135,
+        0.138
+      ],
+      "peakRssMiBMedian": 136.8,
+      "peakRssMiBTrials": [
+        136.6,
+        136.8,
+        137.9
+      ],
+      "successRate": 1.0,
+      "requestsMedian": 356158
+    },
+    "r4-1": {
+      "label": "r4, 1 V8 worker",
+      "rpsMedian": 25313.1,
+      "rpsTrials": [
+        22490.9,
+        25313.1,
+        27056.5
+      ],
+      "p50MsMedian": 1.05,
+      "p99MsMedian": 3.87,
+      "cpuMsPerRequestMedian": 0.074,
+      "cpuMsPerRequestTrials": [
+        0.074,
+        0.076,
+        0.074
+      ],
+      "peakRssMiBMedian": 47.9,
+      "peakRssMiBTrials": [
+        47.6,
+        47.9,
+        48.1
+      ],
+      "successRate": 1.0,
+      "requestsMedian": 253178
+    },
+    "remix3": {
+      "label": "Remix 3 3.5.0",
+      "rpsMedian": 11914.9,
+      "rpsTrials": [
+        11914.9,
+        14064.0,
+        5839.6
+      ],
+      "p50MsMedian": 2.05,
+      "p99MsMedian": 8.24,
+      "cpuMsPerRequestMedian": 0.08,
+      "cpuMsPerRequestTrials": [
+        0.08,
+        0.078,
+        0.118
+      ],
+      "peakRssMiBMedian": 291.1,
+      "peakRssMiBTrials": [
+        291.6,
+        291.1,
+        281.3
+      ],
+      "successRate": 1.0,
+      "requestsMedian": 119139
+    },
+    "astro": {
+      "label": "Astro 7.5.3",
+      "rpsMedian": 4831.8,
+      "rpsTrials": [
+        4831.8,
+        5521.5,
+        4820.6
+      ],
+      "p50MsMedian": 5.47,
+      "p99MsMedian": 17.95,
+      "cpuMsPerRequestMedian": 0.225,
+      "cpuMsPerRequestTrials": [
+        0.225,
+        0.218,
+        0.246
+      ],
+      "peakRssMiBMedian": 286.0,
+      "peakRssMiBTrials": [
+        277.6,
+        299.4,
+        286.0
+      ],
+      "successRate": 1.0,
+      "requestsMedian": 48299
+    },
+    "rr8": {
+      "label": "React Router 8.5.5",
+      "rpsMedian": 3810.0,
+      "rpsTrials": [
+        3670.4,
+        3810.0,
+        3950.6
+      ],
+      "p50MsMedian": 7.9,
+      "p99MsMedian": 17.56,
+      "cpuMsPerRequestMedian": 0.326,
+      "cpuMsPerRequestTrials": [
+        0.34,
+        0.326,
+        0.316
+      ],
+      "peakRssMiBMedian": 274.3,
+      "peakRssMiBTrials": [
+        271.1,
+        276.8,
+        274.3
+      ],
+      "successRate": 1.0,
+      "requestsMedian": 38080
+    }
+  },
+  "runs": [
+    {
+      "round": 1,
+      "target": "r4-10",
+      "rps": 32060.0,
+      "p50Ms": 0.66,
+      "p99Ms": 4.38,
+      "requests": 320672,
+      "successRate": 1.0,
+      "cpuSeconds": 43.45,
+      "cpuMsPerRequest": 0.135,
+      "peakRssMiB": 136.6,
+      "errors": {
+        "aborted due to deadline": 32
+      }
+    },
+    {
+      "round": 1,
+      "target": "r4-1",
+      "rps": 22490.9,
+      "p50Ms": 1.04,
+      "p99Ms": 3.98,
+      "requests": 224907,
+      "successRate": 1.0,
+      "cpuSeconds": 16.62,
+      "cpuMsPerRequest": 0.074,
+      "peakRssMiB": 47.6,
+      "errors": {
+        "aborted due to deadline": 30
+      }
+    },
+    {
+      "round": 1,
+      "target": "remix3",
+      "rps": 11914.9,
+      "p50Ms": 2.05,
+      "p99Ms": 8.24,
+      "requests": 119139,
+      "successRate": 1.0,
+      "cpuSeconds": 9.57,
+      "cpuMsPerRequest": 0.08,
+      "peakRssMiB": 291.6,
+      "errors": {
+        "aborted due to deadline": 32
+      }
+    },
+    {
+      "round": 1,
+      "target": "astro",
+      "rps": 4831.8,
+      "p50Ms": 5.4,
+      "p99Ms": 25.55,
+      "requests": 48299,
+      "successRate": 1.0,
+      "cpuSeconds": 10.87,
+      "cpuMsPerRequest": 0.225,
+      "peakRssMiB": 277.6,
+      "errors": {
+        "aborted due to deadline": 32
+      }
+    },
+    {
+      "round": 1,
+      "target": "rr8",
+      "rps": 3670.4,
+      "p50Ms": 8.17,
+      "p99Ms": 17.56,
+      "requests": 36683,
+      "successRate": 1.0,
+      "cpuSeconds": 12.46,
+      "cpuMsPerRequest": 0.34,
+      "peakRssMiB": 271.1,
+      "errors": {
+        "aborted due to deadline": 32
+      }
+    },
+    {
+      "round": 2,
+      "target": "r4-1",
+      "rps": 25313.1,
+      "p50Ms": 1.08,
+      "p99Ms": 3.87,
+      "requests": 253178,
+      "successRate": 1.0,
+      "cpuSeconds": 19.18,
+      "cpuMsPerRequest": 0.076,
+      "peakRssMiB": 47.9,
+      "errors": {
+        "aborted due to deadline": 31
+      }
+    },
+    {
+      "round": 2,
+      "target": "remix3",
+      "rps": 14064.0,
+      "p50Ms": 2.02,
+      "p99Ms": 4.95,
+      "requests": 140652,
+      "successRate": 1.0,
+      "cpuSeconds": 10.97,
+      "cpuMsPerRequest": 0.078,
+      "peakRssMiB": 291.1,
+      "errors": {
+        "aborted due to deadline": 32
+      }
+    },
+    {
+      "round": 2,
+      "target": "astro",
+      "rps": 5521.5,
+      "p50Ms": 5.47,
+      "p99Ms": 13.51,
+      "requests": 55201,
+      "successRate": 1.0,
+      "cpuSeconds": 12.05,
+      "cpuMsPerRequest": 0.218,
+      "peakRssMiB": 299.4,
+      "errors": {
+        "aborted due to deadline": 32
+      }
+    },
+    {
+      "round": 2,
+      "target": "rr8",
+      "rps": 3810.0,
+      "p50Ms": 7.9,
+      "p99Ms": 18.15,
+      "requests": 38080,
+      "successRate": 1.0,
+      "cpuSeconds": 12.41,
+      "cpuMsPerRequest": 0.326,
+      "peakRssMiB": 276.8,
+      "errors": {
+        "aborted due to deadline": 32
+      }
+    },
+    {
+      "round": 2,
+      "target": "r4-10",
+      "rps": 37896.0,
+      "p50Ms": 0.67,
+      "p99Ms": 3.98,
+      "requests": 379158,
+      "successRate": 1.0,
+      "cpuSeconds": 51.35,
+      "cpuMsPerRequest": 0.135,
+      "peakRssMiB": 136.8,
+      "errors": {
+        "aborted due to deadline": 32
+      }
+    },
+    {
+      "round": 3,
+      "target": "remix3",
+      "rps": 5839.6,
+      "p50Ms": 3.87,
+      "p99Ms": 32.33,
+      "requests": 58412,
+      "successRate": 1.0,
+      "cpuSeconds": 6.91,
+      "cpuMsPerRequest": 0.118,
+      "peakRssMiB": 281.3,
+      "errors": {
+        "aborted due to deadline": 32
+      }
+    },
+    {
+      "round": 3,
+      "target": "astro",
+      "rps": 4820.6,
+      "p50Ms": 6.06,
+      "p99Ms": 17.95,
+      "requests": 48182,
+      "successRate": 1.0,
+      "cpuSeconds": 11.83,
+      "cpuMsPerRequest": 0.246,
+      "peakRssMiB": 286.0,
+      "errors": {
+        "aborted due to deadline": 31
+      }
+    },
+    {
+      "round": 3,
+      "target": "rr8",
+      "rps": 3950.6,
+      "p50Ms": 7.75,
+      "p99Ms": 15.8,
+      "requests": 39480,
+      "successRate": 1.0,
+      "cpuSeconds": 12.49,
+      "cpuMsPerRequest": 0.316,
+      "peakRssMiB": 274.3,
+      "errors": {
+        "aborted due to deadline": 31
+      }
+    },
+    {
+      "round": 3,
+      "target": "r4-10",
+      "rps": 35611.3,
+      "p50Ms": 0.67,
+      "p99Ms": 4.73,
+      "requests": 356158,
+      "successRate": 1.0,
+      "cpuSeconds": 49.04,
+      "cpuMsPerRequest": 0.138,
+      "peakRssMiB": 137.9,
+      "errors": {
+        "aborted due to deadline": 32
+      }
+    },
+    {
+      "round": 3,
+      "target": "r4-1",
+      "rps": 27056.5,
+      "p50Ms": 1.05,
+      "p99Ms": 3.43,
+      "requests": 270602,
+      "successRate": 1.0,
+      "cpuSeconds": 20.0,
+      "cpuMsPerRequest": 0.074,
+      "peakRssMiB": 48.1,
+      "errors": {
+        "aborted due to deadline": 32
+      }
+    }
+  ]
+}

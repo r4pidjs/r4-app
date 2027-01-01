@@ -101,6 +101,7 @@ await build({
     file: resolve(root, "bundle.js"),
     format: "iife",
     codeSplitting: false,
+    minify: true,
   },
 });
 

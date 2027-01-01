@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { SiteFooter, SiteHeader } from "../components/site-chrome.js";
+
 export type MainProps = {
   dev: boolean;
   importMap: string;
@@ -8,6 +10,8 @@ export type MainProps = {
   islands: string;
   stylesheets: string[];
   title: string;
+  description: string;
+  path: string;
   children: ReactNode;
 };
 
@@ -19,6 +23,8 @@ export function Main({
   islands,
   stylesheets,
   title,
+  description,
+  path,
   children,
 }: MainProps) {
   return (
@@ -27,7 +33,17 @@ export function Main({
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
-        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <meta name="description" content={description} />
+        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#f4f4f2" />
+        <link rel="alternate" type="text/markdown" href="/llms.txt" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="r4" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <script
@@ -37,12 +53,14 @@ export function Main({
         {stylesheets.map(href => (
           <link key={href} rel="stylesheet" href={href} />
         ))}
+        {/* Load after the stylesheets so CSS discovery is not blocked; still before
+            first paint and before the router, and a parser-blocking classic script
+            sets data-theme before the body is parsed. */}
+        <script src="/theme.js" />
         {/*
-          Rust passes the router URL and the route manifest URL. Production
-          uses the content-versioned module and manifest, development uses the
-          stable paths. The script marks itself with data-r4-router, reads the
-          island registry from data-islands, and the manifest from data-routes
-          so a navigation does not fetch /routes.json.
+          Rust passes the router URL, route manifest URL, and island registry URL.
+          Only named islands present in the DOM are imported. Production paths are
+          content-versioned and immutable. This site keeps preload off by default.
         */}
         <script
           type="module"
@@ -55,18 +73,16 @@ export function Main({
         {dev ? <script src="/__r4/dev.js" /> : null}
       </head>
       <body>
-        <nav>
-          <a className="brand" href="/" data-r4-link="">
-            <img src="/logo.svg" alt="R4 + React" height="28" />
-          </a>
-          <a href="/" data-r4-link="">
-            Home
-          </a>
-          <a href="/about" data-r4-link="">
-            About
-          </a>
-        </nav>
-        <div data-r4-root="">{children}</div>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <div data-r4-root="" data-description={description}>
+          <SiteHeader path={path} />
+          <main className="site-main" id="main">
+            {children}
+          </main>
+          <SiteFooter />
+        </div>
       </body>
     </html>
   );

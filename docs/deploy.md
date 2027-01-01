@@ -3,6 +3,12 @@
 The Dockerfile builds the app and serves it from a slim runtime image. The
 runtime binds `0.0.0.0:10000` and Render checks `/healthz`.
 
+## Cloudflare Workers showcase
+
+The site is also live at **https://r4js.motss.workers.dev**, a static snapshot served through a Cloudflare Worker that emulates the demo's JSON endpoints. It does not run the Rust binary. Cloudflare's workers.dev URL format is `<worker>.<account-subdomain>.workers.dev`; the account subdomain is `motss`, so the Worker is named `r4js` and a bare `r4js.workers.dev` is not available. See [cloudflare.md](cloudflare.md) for the architecture, hostname constraint, export/deploy commands, verification and what is deliberately not emulated.
+
+The Render path below remains the production-shaped deployment of the actual r4 runtime.
+
 ## Build the image locally
 
 The install step reads a GitHub Packages token from the BuildKit secret

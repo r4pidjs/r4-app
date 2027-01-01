@@ -6,7 +6,8 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const PORT = Number(process.env.DEV_TEST_PORT ?? 4314);
 const BASE = "http://127.0.0.1:" + PORT;
-const PAGE = "app/web/pages/about.tsx";
+const PAGE = "app/web/pages/home.tsx";
+const ANCHOR = '<div className="home">';
 const MARKER = "Supervisor rebuild marker.";
 let server;
 let original;
@@ -54,23 +55,23 @@ test("dev serves the dev channel and rebuilds on a source change", async () => {
   assert.equal(dev.status, 200);
   assert.match(dev.headers.get("content-type") ?? "", /javascript/);
 
-  assert.ok(original.includes("<h1>About</h1>"), "the page marker anchor exists");
-  await writeFile(
-    PAGE,
-    original.replace("<h1>About</h1>", "<h1>About</h1>\n      <p>" + MARKER + "</p>"),
-  );
+  const before = await (await fetch(BASE + "/")).text();
+
+  assert.ok(before.includes("Render React in Rust"), "the home hero is present");
+  assert.ok(original.includes(ANCHOR), "the home page anchor exists");
+  await writeFile(PAGE, original.replace(ANCHOR, ANCHOR + "<p>" + MARKER + "</p>"));
 
   await waitFor(async () => {
-    const html = await (await fetch(BASE + "/about")).text();
+    const html = await (await fetch(BASE + "/")).text();
 
     return html.includes(MARKER);
-  }, "the rebuilt page");
+  }, "the rebuilt home page");
 
   await writeFile(PAGE, original);
 
   await waitFor(async () => {
-    const html = await (await fetch(BASE + "/about")).text();
+    const html = await (await fetch(BASE + "/")).text();
 
     return !html.includes(MARKER);
-  }, "the restored page");
+  }, "the restored home page");
 });

@@ -13,11 +13,15 @@
     "start": "r4 start --root app --port 3000",
     "dev": "r4 dev --root app --port 3000",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/http.test.mjs tests/features.test.mjs tests/compat.test.mjs && pnpm test:dev && pnpm test:codegen",
+    "test": "node --test tests/http.test.mjs tests/features.test.mjs tests/compat.test.mjs tests/content.test.mjs && pnpm test:dev && pnpm test:codegen",
     "test:dev": "node --test tests/dev.test.mjs",
     "test:codegen": "node scripts/views.mjs --check && CARGO_TARGET_DIR=target cargo run --manifest-path app/Cargo.toml --bin typegen -- --root app --check",
     "test:vrt": "playwright test",
-    "test:vrt:update": "playwright test --update-snapshots"
+    "test:vrt:update": "playwright test --update-snapshots",
+    "export:cf": "pnpm build && CARGO_TARGET_DIR=target cargo build --manifest-path app/Cargo.toml --bin app && node workers/r4js/export.mjs",
+    "preview:cf": "pnpm export:cf && pnpm dlx wrangler@4.177.0 dev --config workers/r4js/wrangler.jsonc --port 4492",
+    "deploy:cf": "pnpm export:cf && pnpm dlx wrangler@4.177.0 deploy --config workers/r4js/wrangler.jsonc",
+    "verify:cf": "node workers/r4js/verify.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
@@ -29,6 +33,7 @@
     "@types/node": "^26.0.0",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "linkedom": "^0.18.15",
     "playwright": "1.65.0",
     "rolldown": "1.3.2",
     "typescript": "7.0.2"

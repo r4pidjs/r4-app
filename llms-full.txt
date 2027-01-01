@@ -1,0 +1,132 @@
+# r4 — the whole guide in one file
+
+> r4 is a Rust SSR runtime for React 19. Axum handles the HTTP request, an in-process pool of V8 isolate lanes renders React to HTML, and only islands marked in that HTML hydrate in the browser. Current release: 0.0.1-alpha.5. It is alpha software for evaluation; APIs can change.
+
+Canonical site: {{ORIGIN}}
+Machine-readable index: {{ORIGIN}}/llms.txt
+Sitemap: {{ORIGIN}}/sitemap.xml
+
+## The short version
+
+- **Request path:** Rust (Axum + Tokio). Node is used for the CLI and build, never in the HTTP request path.
+- **Rendering:** React 19 server rendering runs in-process in V8 isolate lanes. Output is a buffered HTML string or a stream with backpressure. Queues, per-request deadlines and a watchdog are bounded.
+- **Browser:** A page arrives as complete HTML. A small HTML client router swaps page roots over the History API. Only islands present in the markup load React and their own module; no island means no React download.
+- **Caching:** A public Cache-Control header opts a page into ISR. Fresh, stale and miss states follow HTTP semantics: serve fresh, serve stale while one request refreshes per key, or render on a miss. L1 is process memory; Redis L2 is optional. Tags and strong ETags are available.
+- **RPC:** Mark a Rust function with #[rpc]. ts-rs generates the TypeScript input/output types and a typed client; the browser calls JSON over POST /_rpc/<method>. Access is checked in Rust before the handler, with sessions and CSRF built in.
+- **Build:** Oxc, Lightning CSS and Rolldown run without Vite. Browser files are allowlisted, content-fingerprinted and mapped with an import map. Server files and the server bundle stay private.
+- **Delivery:** Early Hints (103), merged Link headers, HTML compression, CSP hashes and basic security headers come with the server helper, alongside health and metrics endpoints.
+
+## Choose your path
+
+| You want to... | Go to |
+| --- | --- |
+| Run the site and add a page, island and RPC | {{ORIGIN}}/docs/getting-started |
+| See how a single request moves through the system | {{ORIGIN}}/architecture |
+| Read the reference | {{ORIGIN}}/docs/api |
+| Understand routing and the CLI | {{ORIGIN}}/docs/routing · {{ORIGIN}}/docs/cli |
+| Understand a feature | {{ORIGIN}}/features |
+| Check performance claims and method | {{ORIGIN}}/benchmarks |
+| Compare with another framework | {{ORIGIN}}/compare · {{ORIGIN}}/migrate |
+| See the known gaps | {{ORIGIN}}/faq · {{ORIGIN}}/roadmap |
+| Try the live islands | {{ORIGIN}}/demo |
+
+## AI prompts for coding agents
+
+The Get started, CLI and framework migration guides end with a copy-ready "Prompt for your coding agent" block; the rendered pages also have a "Copy prompt" button. Open the guide or its Markdown mirror, copy the final prompt, and give it to a coding agent that can read the web and edit the repository.
+
+- [Get started]({{ORIGIN}}/docs/getting-started.md) — install and run the reference app, add a page, island and typed RPC.
+- [CLI and environment]({{ORIGIN}}/docs/cli.md) — install, build and run r4 locally.
+- [From Next.js]({{ORIGIN}}/migrate/nextjs.md) · [From React Router 8]({{ORIGIN}}/migrate/react-router.md) · [From TanStack Start]({{ORIGIN}}/migrate/tanstack-start.md) · [From Vite + React]({{ORIGIN}}/migrate/vite-react.md)
+
+Each prompt tells the agent to read that guide's Markdown and this file first, holds the migration scope, and says: do not invent APIs or upgrade dependencies; report the first blocking error.
+
+## How one request works
+
+1. **HTTP edge.** Axum and Tokio receive a request. Layers apply body limits, request budgets, security headers and CSP. Explicit Rust handlers own routes; a route that does not need React can return JSON, a file or any other HTTP response directly.
+2. **Cache policy.** For an HTML route, a public Cache-Control header decides freshness: fresh returns cached HTML; stale returns it and triggers one refresh per key; a miss renders. Private or no-store responses stay out of the public cache.
+3. **Render.** Only when HTML is needed does the request enter a bounded queue for a V8 isolate lane. React 19 renders the route's page component inside in-process V8. Buffered pages return a string; streams emit chunks with backpressure.
+4. **Egress.** The HTTP layer can add 103 Early Hints (HTTP/1.1 first request only), compression, ETag and CSP headers. The complete HTML response reaches the browser.
+5. **Browser.** The HTML router fetches the next page root with the History API. Hydration is per island: the registry loads the React vendor once and only the island modules present on that page. A page without islands imports no React.
+
+The build/dev plane is Node 26 plus the CLI (r4 build, start, dev, typegen, views). It generates view handles, an app manifest and typed bindings. It is not in the request path.
+
+## A page in code
+
+```rust
+#[derive(Serialize)]
+pub struct CartProps {
+  pub items: Vec<CartItem>,
+}
+
+async fn cart(State(state): State<AppState>, uri: Uri) -> Response {
+  Page::new(CartProps { items: load_cart() }, layout_props(&state, "Cart"))
+    .cache(Cache {
+      control: Some("public, max-age=60, stale-while-revalidate=300".into()),
+      ..Cache::default()
+    })
+    .send(&state, &uri)
+    .await
+}
+```
+
+```tsx
+export function Cart({ items }: CartProps) {
+  return (
+    <main>
+      <h1>Your cart</h1>
+      <CartLines items={items} />
+      <Island name="cart-controls" props={{ count: items.length }} />
+    </main>
+  );
+}
+```
+
+Routes are declared explicitly with `routes!` in Rust. There is no required file-system router: web/pages is scanned to generate view handles, while the route table and its manifest are Rust.
+
+## Features at a glance
+
+### React 19 SSR inside Rust
+React pages render through ReactDOMServer inside V8 isolate lanes. One lane is one OS thread with one isolate and an event loop. Requests wait in bounded queues with a deadline; a watchdog can recycle a stalled lane. React SSR can return a complete string (buffered) or a stream with per-request backpressure. Native BFF routes stay in Axum and never enter V8.
+
+### HTML-first islands and navigation
+Pages are complete HTML. Mark interactive parts with <Island name="..." props={...} />; React and that island's module are fetched only when the marker is present. All islands share one React vendor. A small client router handles internal links over the History API (with optional View Transitions and opt-in preload). It is not a client data router; page HTML still comes from the server.
+
+### ISR that uses HTTP caching
+A public Cache-Control header opts a page in. States are fresh (cache hit), stale (serve stale and revalidate once per key) and expired (miss: render and store). L1 is per-process memory with entry/byte budgets; optional L2 is Redis. Keys and tags support purge. HTML responses get strong exact-byte ETags. This is a per-process cache, not a distributed consistency layer.
+
+### Typed RPC and access
+#[rpc("name")] on an async Rust function plus TS derives on its input/output structs feeds ts-rs typegen. The generated client returns a typed result (ok/data or an error envelope) over a same-origin JSON POST to /_rpc/name. Access levels are checked before the handler; sessions and per-session CSRF are built in. Routes are closed by default unless explicitly opened. The typed greeting on /demo is live: rpc.bff.greet({ name }).
+
+### Assets and build
+Oxc transforms TypeScript/TSX, Lightning CSS handles CSS, and Rolldown builds bundles in process. PUBLIC_ASSETS is an allowlist; everything not listed stays private. Production files carry content fingerprints; an import map maps stable specifiers to fingerprinted files. CSS and JS cache as immutable. There is no Vite dev server or HMR.
+
+### HTTP delivery and operations
+Optional 103 Early Hints preload the router and CSS on the first HTTP/1.1 request. Link headers merge; HTML compresses (zstd, brotli, gzip, deflate); strong ETags use exact bytes; CSP includes a hash for the inline import map; standard security headers apply. Body/request budgets, /healthz and /metrics are built in. Early Hints conditions are narrow: HTTP/1.1, first request only, a document; HTTP/2 and later keep-alive requests get none from the origin.
+
+## What is not here (0.0.1-alpha.5)
+
+- No React Server Components, Partial Prerendering or Server Actions.
+- No HMR, Fast Refresh or app-level static-site generation pipeline.
+- No nested layouts or client data router.
+- No bundled database, auth UI, content layer or application framework.
+- No distributed cache invalidation across processes; L1 is per process and L2 is optional.
+- Not turnkey production infrastructure; this is alpha software for evaluation. APIs may move.
+
+## Comparisons and migrations
+
+r4 is not a drop-in replacement for Next.js, React Router, TanStack Start or Vite + React. It changes who owns the server: Axum handlers replace route modules/loaders/actions; r4 pages are server-rendered React with islands, not RSC; explicit cache headers replace framework cache directives. Start with {{ORIGIN}}/migrate for the concept map and stop conditions.
+
+Benchmarks on the site are an equivalent-app SSR smoke test (one RealWorld /cart page, same host and harness, no page cache). They measure local server-response throughput for that workload and are not a universal verdict. See {{ORIGIN}}/benchmarks for method and caveats.
+
+## Project and version
+
+- Source: https://github.com/r4pidjs/r4
+- Published CLI: @r4pidjs/r4 0.0.1-alpha.5; Node 26 is required for the CLI/dev supervisor.
+- Core Rust crate is not published (publish = false); app code uses the git tag matching the CLI.
+- Status: alpha. Explore the architecture and tradeoffs before adopting.
+
+## Reading list
+
+All pages, descriptions and links: {{ORIGIN}}/llms.txt
+Sitemap: {{ORIGIN}}/sitemap.xml
+Robots: {{ORIGIN}}/robots.txt

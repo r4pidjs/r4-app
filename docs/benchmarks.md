@@ -5,6 +5,40 @@ Measured 2026-12-27/28 on an Apple M1 Max (10 logical CPUs, 64 GB RAM, macOS
 alpha.4 and alpha.3 upgrade records. All numbers come from `benchmarks/run.mjs`
 unless a section says otherwise.
 
+## Equivalent-app CPU and peak RSS probe (2027-01-01)
+
+A supplementary probe on 2027-01-01 monitored the same five equivalent-app servers
+as the 2026-12-28 smoke test, on the same Apple M1 Max: r4 10 V8 lanes, r4 one lane,
+Remix 3.5.0, Astro 7.5.3 and React Router 8.5.5. The 2026-12-28 run recorded throughput
+and latency only; this probe adds server CPU per request and peak RSS. Raw data:
+`benchmarks/results/equivalent-app-cpu-mem.json`.
+
+Method: all five servers remained up; one 3 s warm-up per target, then three 10 s
+load rounds in rotated order with 1.5 s gaps (oha 1.17.0, 32 connections, two
+worker threads, compression disabled, `Accept: text/html`, `GET /cart`). CPU is
+the server process's user + system time from `ps -o time=` before and after each
+round, divided by that round's requests. Peak RSS is the maximum of `ps -o rss=`
+samples taken every 50 ms during the round. Values are medians of three rounds;
+every trial had success rate 1.0.
+
+| Target | Median req/s | CPU ms/request | Peak RSS (MiB) |
+| --- | ---: | ---: | ---: |
+| r4, 10 V8 workers | 35,611.3 | 0.135 | 136.8 |
+| r4, 1 V8 worker | 25,313.1 | 0.074 | 47.9 |
+| Remix 3 3.5.0 | 11,914.9 | 0.080 | 291.1 |
+| Astro 7.5.3 | 4,831.8 | 0.225 | 286.0 |
+| React Router 8.5.5 | 3,810.0 | 0.326 | 274.3 |
+
+The r4 ten-lane process peaked at 136.8 MiB — less than half the 274–291 MiB of
+the three Node targets — at 0.135 ms CPU per request. Remix 3 was lower at
+0.080 ms CPU per request but served 11,915 req/s, about one third of r4's 35,611.
+This probe's req/s is lower than the 2026-12-28 run (35,611 vs 41,617 for r4);
+local runs vary, so keep the original throughput table and this probe separate.
+One Remix 3 trial fell to 5,839.6 req/s; the three-round median is 11,914.9.
+
+The website's `/benchmarks#cpu-memory` section also shows alpha.5's CPU per request
+(from the paired alpha.4-vs-alpha.5 probe) and peak RSS (from `alpha.5.json`).
+
 ## alpha.5 — compile-path fix (latest)
 
 r4 `v0.0.1-alpha.5` fixes the alpha.4 compile-path regression and adds shared,

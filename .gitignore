@@ -6,6 +6,10 @@ app/npm/
 app/.r4/
 app/web/assets/
 app/web/.generated/
+workers/r4js/public/
+workers/r4js/src/site.generated.mjs
+.wrangler/
+workers/r4js/.wrangler/
 app/src/generated/
 test-results/
 playwright-report/
