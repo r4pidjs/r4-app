@@ -78,7 +78,7 @@ function sha256Base64(value) {
   return createHash("sha256").update(value).digest("base64");
 }
 
-test("home document keeps its complete baseline markup", async () => {
+test("home document keeps the complete site shell markup", async () => {
   const response = await fetch(BASE + "/?compat=home-markup");
   const html = await response.text();
 
@@ -87,10 +87,15 @@ test("home document keeps its complete baseline markup", async () => {
   assert.ok(html.startsWith('<!doctype html><html lang="en">'));
   assert.match(html, /<meta charSet="utf-8"\/>/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1"\/>/);
-  assert.match(html, /<title>R4 \+ React<\/title>/);
-  assert.match(html, /<link rel="preload" as="image" href="\/logo\.svg"\/>/);
-  assert.match(html, /<link rel="icon" href="\/icon\.svg" type="image\/svg\+xml"\/>/);
+  assert.match(html, /<title>r4 — Rust SSR for React 19<\/title>/);
+  assert.match(html, /<meta name="description" content="[^"]+"/);
+  assert.match(html, /<meta name="theme-color" content="#f4f4f2"\/>/);
+  assert.match(html, /<meta name="color-scheme" content="light dark"\/>/);
+  assert.match(html, /<script src="\/theme\.js"><\/script>/);
+  assert.match(html, /<meta property="og:title" content="r4 — Rust SSR for React 19"\/>/);
+  assert.match(html, /<meta name="twitter:card" content="summary"\/>/);
   assert.match(html, /<link rel="icon" href="\/favicon\.ico" sizes="32x32"\/>/);
+  assert.doesNotMatch(html, /icon\.svg|logo\.svg|R4 \+ React/);
   assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"\/>/);
   assert.match(html, /<script type="importmap">/);
   assert.match(html, /<link rel="stylesheet" href="\/__assets\/web\/style\.[0-9a-f]{16}\.css"\/>/);
@@ -100,29 +105,35 @@ test("home document keeps its complete baseline markup", async () => {
   assert.match(router[2], /^\/__assets\/web\/\.generated\/islands-client\.[0-9a-f]{16}\.js$/);
   assert.match(router[3], /^\/routes\.[0-9a-f]{16}\.json$/);
 
-  assert.match(html, /<nav><a class="brand" href="\/" data-r4-link=""><img src="\/logo\.svg" alt="R4 \+ React" height="28"\/><\/a>/);
-  assert.match(html, /<a href="\/" data-r4-link="">Home<\/a>/);
-  assert.match(html, /<a href="\/about" data-r4-link="">About<\/a>/);
-  assert.match(html, /<div data-r4-root=""><main><h1>R4 \+ React<\/h1>/);
-  assert.match(html, /<p>Rendered by r4 on the Rust SSR runtime\.<\/p>/);
-  assert.match(html, /<div data-island="counter" data-props="{&quot;start&quot;:0}"><p><button type="button">Count: <!-- -->0<\/button><\/p><\/div>/);
-  assert.match(html, /<section><h2>Native BFF<\/h2><div data-island="bff" data-props="\{\}">/);
+  assert.match(html, /<a class="skip-link" href="#main">Skip to content<\/a>/);
+  assert.match(html, /<div data-r4-root=""><header class="site-header">/);
+  assert.match(html, /<main class="site-main" id="main">/);
+  assert.match(html, /<footer class="site-footer">/);
+  assert.match(html, /class="brand"/);
+  assert.match(html, /aria-label="Primary"/);
+  assert.match(html, /Render React in Rust/);
+  assert.match(html, /Hydrate only the islands/);
+  assert.match(html, /href="\/docs\/getting-started"/);
+  assert.doesNotMatch(html, /data-island="[^"]+"/);
+  assert.doesNotMatch(html, /<link rel="modulepreload"/);
   assert.ok(html.trimEnd().endsWith("</body></html>"));
 });
 
-test("about page keeps its shared layout and baseline copy", async () => {
+test("about page renders through the content shell without islands", async () => {
   const response = await fetch(BASE + "/about?compat=about");
   const html = await response.text();
 
   assert.equal(response.status, 200);
-  assert.match(html, /<title>About<\/title>/);
-  assert.match(html, /<div data-r4-root=""><main><h1>About<\/h1>/);
-  assert.match(html, /A Rust-rendered page served by r4, with React islands hydrated in the\s+browser\./);
-  assert.match(html, /<a href="\/" data-r4-link="">Back home<\/a>/);
-  assert.doesNotMatch(html, /data-island=/);
+  assert.match(html, /<title>About this site — r4<\/title>/);
+  assert.match(html, /<h1>About this site<\/h1>/);
+  assert.match(html, /<main class="site-main" id="main">/);
+  assert.match(html, /data-r4-root/);
+  assert.match(html, /href="\/architecture"/);
+  assert.match(html, /href="\/benchmarks"/);
+  assert.doesNotMatch(html, /data-island="[^"]+"/);
 });
 
-test("unknown paths render the layout 404 page with no-store", async () => {
+test("unknown paths render the branded 404 page with no-store", async () => {
   const response = await fetch(BASE + "/missing?compat=404");
   const html = await response.text();
 
@@ -131,10 +142,10 @@ test("unknown paths render the layout 404 page with no-store", async () => {
   assert.match(response.headers.get("cache-control") ?? "", /no-store/);
   assert.equal(response.headers.get("x-cache"), "bypass");
   assert.equal(response.headers.get("etag"), null);
-  assert.match(html, /<title>Not found<\/title>/);
-  assert.match(html, /<h1>Not found<\/h1>/);
+  assert.match(html, /<title>Page not found — r4<\/title>/);
+  assert.match(html, /<h1>That path is not in the manifest\.<\/h1>/);
   assert.match(html, /Nothing is routed at <code>\/missing<\/code>\./);
-  assert.match(html, /<a href="\/" data-r4-link="">Back home<\/a>/);
+  assert.match(html, /href="\/docs\/getting-started"/);
 
   const trailing = await fetch(BASE + "/about/");
 
@@ -145,7 +156,7 @@ test("unknown paths render the layout 404 page with no-store", async () => {
 
   assert.equal(apiMiss.status, 404);
   assert.match(apiMiss.headers.get("content-type") ?? "", /text\/html/);
-  assert.match(apiMissHtml, /<h1>Not found<\/h1>/);
+  assert.match(apiMissHtml, /<h1>That path is not in the manifest\.<\/h1>/);
   assert.match(apiMissHtml, /Nothing is routed at <code>\/api\/nope<\/code>\./);
 });
 
@@ -415,8 +426,7 @@ test("brand assets are served from embedded bytes with daily caching", async () 
     ["/favicon.ico", "image/x-icon", "favicon.ico"],
     ["/apple-touch-icon.png", "image/png", "apple-touch-icon.png"],
     ["/apple-touch-icon-precomposed.png", "image/png", "apple-touch-icon.png"],
-    ["/icon.svg", "image/svg+xml", "icon.svg"],
-    ["/logo.svg", "image/svg+xml", "logo.svg"],
+    ["/r4-logo.png", "image/png", "r4-logo.png"],
   ];
   const before = await apiMetrics();
 
@@ -451,14 +461,41 @@ test("import map has stable entries and fingerprinted targets for every browser 
   assert.match(imports["/__assets/web/islands/counter.tsx"], /^\/__assets\/web\/islands\/counter\.[0-9a-f]{16}\.js$/);
   assert.match(imports["/__assets/web/style.css"], /^\/__assets\/web\/style\.[0-9a-f]{16}\.css$/);
   assert.match(imports["/__assets/web/.generated/islands-client.js"], /^\/__assets\/web\/\.generated\/islands-client\.[0-9a-f]{16}\.js$/);
-  assert.match(imports["/__assets/bundle.js"], /^\/__assets\/bundle\.[0-9a-f]{16}\.js$/);
+  assert.match(imports["/__assets/web/islands/greet.tsx"], /^\/__assets\/web\/islands\/greet\.[0-9a-f]{16}\.js$/);
+  assert.match(imports["/__assets/.r4/rpc.ts"], /^\/__assets\/\.r4\/rpc\.[0-9a-f]{16}\.js$/);
+  assert.equal(imports["/__assets/bundle.js"], undefined);
+  assert.equal(imports["/__assets/web/server.jsx"], undefined);
+  assert.equal(imports["/__assets/web/pages/home.tsx"], undefined);
+  assert.equal(imports["/__assets/web/build.mjs"], undefined);
+
+  for (const key of Object.keys(imports)) {
+    assert.doesNotMatch(key, /\/web\/(pages|layouts|components|content|lib)\//, key);
+    assert.doesNotMatch(key, /\/bundle\.js|\/server\.jsx|\/build\.mjs|\/\.r4\/manifest\.json/, key);
+  }
 });
 
-test("import map excludes Cargo build artifacts under the app root", async () => {
+test("import map excludes Cargo build artifacts and unpublished paths", async () => {
   const map = await (await fetch(BASE + "/__assets/import-map.json")).json();
-  const leaked = Object.keys(map.imports).filter(key => key.includes("/target/"));
+  const keys = Object.keys(map.imports);
+  const leaked = keys.filter(key => key.includes("/target/"));
 
   assert.deepEqual(leaked, [], "app/target must stay out of the import map");
+
+  for (const path of [
+    "/__assets/bundle.js",
+    "/__assets/web/pages/home.tsx",
+    "/__assets/web/layouts/main.tsx",
+    "/__assets/web/server.jsx",
+    "/__assets/web/build.mjs",
+    "/__assets/web/components/ui.tsx",
+    "/__assets/web/content/learn.tsx",
+    "/__assets/web/lib/nav.ts",
+    "/__assets/.r4/manifest.json",
+  ]) {
+    const response = await fetch(BASE + path);
+    await response.text();
+    assert.equal(response.status, 404, path + " must not be published");
+  }
 });
 
 test("fingerprinted assets are immutable and answer conditional requests", async () => {
@@ -563,12 +600,47 @@ test("router and route manifest keep stable and immutable variants", async () =>
   assert.equal(routes.headers.get("content-type"), "application/json");
   assert.equal(routes.headers.get("cache-control"), "public, max-age=31536000, immutable");
   assert.equal(routes.headers.get("etag"), null);
-  assert.deepEqual(JSON.parse(routesBody), {
-    routes: [
-      { id: "home", path: "/", methods: ["GET"], page: "home", params: [] },
-      { id: "about", path: "/about", methods: ["GET"], page: "about", params: [] },
-    ],
-  });
+  const expectedRoutes = [
+    ["home", "/", "home"],
+    ["demo", "/demo", "demo"],
+    ["features", "/features", "content"],
+    ["feature_ssr", "/features/ssr", "content"],
+    ["feature_islands", "/features/islands", "content"],
+    ["feature_caching", "/features/caching", "content"],
+    ["feature_rpc", "/features/rpc", "content"],
+    ["feature_assets", "/features/assets", "content"],
+    ["feature_delivery", "/features/delivery", "content"],
+    ["docs", "/docs", "content"],
+    ["docs_getting_started", "/docs/getting-started", "content"],
+    ["docs_routing", "/docs/routing", "content"],
+    ["docs_cli", "/docs/cli", "content"],
+    ["docs_api", "/docs/api", "content"],
+    ["api_app", "/docs/api/app", "content"],
+    ["api_rpc", "/docs/api/rpc", "content"],
+    ["api_renderer", "/docs/api/renderer", "content"],
+    ["api_assets", "/docs/api/assets", "content"],
+    ["migrate", "/migrate", "content"],
+    ["migrate_nextjs", "/migrate/nextjs", "content"],
+    ["migrate_react_router", "/migrate/react-router", "content"],
+    ["migrate_tanstack", "/migrate/tanstack-start", "content"],
+    ["migrate_vite", "/migrate/vite-react", "content"],
+    ["why", "/why", "content"],
+    ["philosophy", "/philosophy", "content"],
+    ["architecture", "/architecture", "content"],
+    ["benchmarks", "/benchmarks", "content"],
+    ["compare", "/compare", "content"],
+    ["faq", "/faq", "content"],
+    ["roadmap", "/roadmap", "content"],
+    ["about", "/about", "content"],
+  ].map(([id, path, page]) => ({
+    id,
+    path,
+    methods: ["GET"],
+    page,
+    params: [],
+  }));
+
+  assert.deepEqual(JSON.parse(routesBody), { routes: expectedRoutes });
 
   const stableRoutes = await fetch(BASE + "/routes.json");
 
@@ -581,12 +653,17 @@ test("security headers are applied across response classes", async () => {
   const paths = [
     "/?compat=security",
     "/about?compat=security",
+    "/features/ssr?compat=security",
+    "/demo?compat=security",
     "/stream?compat=security",
     "/missing?compat=security",
     "/api/health",
     "/api/metrics",
     "/healthz",
     "/routes.json",
+    "/sitemap.xml",
+    "/robots.txt",
+    "/llms.txt",
     "/__r4/router.js",
     "/__assets/import-map.json",
     "/favicon.ico",
@@ -637,7 +714,7 @@ test("ISR cache misses, then serves the same query fresh without another render"
   await first.text();
   assert.equal(first.status, 200);
   assert.equal(first.headers.get("x-cache"), "miss");
-  assert.match(first.headers.get("cache-control") ?? "", /public, max-age=600, stale-while-revalidate=300/);
+  assert.match(first.headers.get("cache-control") ?? "", /public, max-age=300, stale-while-revalidate=600/);
 
   const afterFirst = await apiMetrics();
 
@@ -649,7 +726,7 @@ test("ISR cache misses, then serves the same query fresh without another render"
   assert.equal(second.status, 200);
   assert.equal(second.headers.get("x-cache"), "fresh");
   assert.equal(second.headers.get("etag"), first.headers.get("etag"));
-  assert.match(secondBody, /<h1>About<\/h1>/);
+  assert.match(secondBody, /<h1>About this site<\/h1>/);
 
   const afterSecond = await apiMetrics();
 
@@ -720,7 +797,7 @@ test("HTML responses carry a strong ETag over the exact bytes and differ by enco
   assert.equal(gzip.headers.get("content-encoding"), "gzip");
   assert.match(gzip.headers.get("vary") ?? "", /accept-encoding/);
   assert.notEqual(gzip.headers.get("etag"), identityEtag);
-  assert.match(await gzipBytes.toString(), /<h1>About<\/h1>/);
+  assert.match(await gzipBytes.toString(), /<h1>About this site<\/h1>/);
 });
 
 test("development-only endpoints are absent in production mode", async () => {

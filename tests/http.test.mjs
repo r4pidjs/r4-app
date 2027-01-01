@@ -38,14 +38,29 @@ after(() => {
   server?.kill("SIGTERM");
 });
 
-test("home page renders the page and its islands", async () => {
+test("home page renders the hero, chrome, and no islands", async () => {
   const response = await fetch(BASE + "/");
   const html = await response.text();
 
   assert.equal(response.status, 200);
-  assert.match(html, /<h1>R4 \+ React<\/h1>/);
-  assert.match(html, /data-island="counter"/);
-  assert.match(html, /data-island="bff"/);
+  assert.match(html, /<title>r4 — Rust SSR for React 19<\/title>/);
+  assert.match(html, /Render React in Rust/);
+  assert.match(html, /Hydrate only the islands/);
+  assert.match(html, /href="\/docs\/getting-started"/);
+  assert.match(html, /data-r4-root=""/);
+  assert.doesNotMatch(html, /data-island="[^"]+"/);
+  assert.doesNotMatch(html, /<link rel="modulepreload"/);
+});
+
+test("the live demo renders the three islands", async () => {
+  const response = await fetch(BASE + "/demo");
+  const html = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.match(html, /<title>Live demo — r4<\/title>/);
+  assert.match(html, /data-island="counter" data-props="\{&quot;start&quot;:0\}"/);
+  assert.match(html, /data-island="greet" data-props="\{\}"/);
+  assert.match(html, /data-island="bff" data-props="\{\}"/);
 });
 
 test("about page renders through the shared layout", async () => {
@@ -53,16 +68,30 @@ test("about page renders through the shared layout", async () => {
   const html = await response.text();
 
   assert.equal(response.status, 200);
-  assert.match(html, /<h1>About<\/h1>/);
+  assert.match(html, /<title>About this site — r4<\/title>/);
+  assert.match(html, /<h1>About this site<\/h1>/);
+  assert.match(html, /<main class="site-main" id="main">/);
   assert.match(html, /data-r4-root/);
+  assert.doesNotMatch(html, /data-island="[^"]+"/);
 });
 
 test("the route manifest lists the page routes", async () => {
   const manifest = await (await fetch(BASE + "/routes.json")).json();
   const paths = manifest.routes.map(route => route.path);
 
-  assert.ok(paths.includes("/"));
-  assert.ok(paths.includes("/about"));
+  for (const path of [
+    "/",
+    "/demo",
+    "/features",
+    "/features/ssr",
+    "/docs/getting-started",
+    "/docs/api",
+    "/migrate/nextjs",
+    "/benchmarks",
+    "/about",
+  ]) {
+    assert.ok(paths.includes(path), path);
+  }
 });
 
 test("health reports status, version, and uptime", async () => {
@@ -122,12 +151,15 @@ test("echo validates JSON and rejects empty messages", async () => {
   assert.equal((await empty.json()).error.code, "empty_message");
 });
 
-test("unknown paths render the 404 page", async () => {
+test("unknown paths render the branded 404 page", async () => {
   const response = await fetch(BASE + "/missing");
   const html = await response.text();
 
   assert.equal(response.status, 404);
-  assert.match(html, /<h1>Not found<\/h1>/);
+  assert.match(html, /<title>Page not found — r4<\/title>/);
+  assert.match(html, /<h1>That path is not in the manifest\.<\/h1>/);
+  assert.match(html, /Nothing is routed at <code>\/missing<\/code>/);
+  assert.match(html, /href="\/docs\/getting-started"/);
 });
 
 test("the asset server serves the island modules", async () => {

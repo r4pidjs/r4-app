@@ -1,13 +1,15 @@
 import { renderToReadableStream, renderToString } from "react-dom/server.browser";
 import { Main } from "./layouts/main.tsx";
-import { About } from "./pages/about.tsx";
+import { Content } from "./pages/content.tsx";
+import { Demo } from "./pages/demo.tsx";
 import { Home } from "./pages/home.tsx";
 import { NotFound } from "./pages/not-found.tsx";
 import { Stream } from "./stream.tsx";
 
 const pages = {
   home: Home,
-  about: About,
+  demo: Demo,
+  content: Content,
   "not-found": NotFound,
 };
 

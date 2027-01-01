@@ -39,25 +39,29 @@ after(() => {
 test("the route manifest carries ids, methods, pages, and params", async () => {
   const { routes } = await (await fetch(BASE + "/routes.json")).json();
   const home = routes.find(route => route.path === "/");
+  const feature = routes.find(route => route.path === "/features/ssr");
 
-  assert.deepEqual(
-    routes.map(route => route.path).sort(),
-    ["/", "/about"],
-  );
+  assert.equal(routes.length, 31);
   assert.equal(home.id, "home");
   assert.deepEqual(home.methods, ["GET"]);
   assert.equal(home.page, "home");
   assert.deepEqual(home.params, []);
+  assert.equal(feature.id, "feature_ssr");
+  assert.equal(feature.page, "content");
+  assert.deepEqual(feature.methods, ["GET"]);
+  assert.deepEqual(feature.params, []);
+  assert.ok(routes.every(route => route.page === "home" || route.page === "demo" || route.page === "content"));
 });
 
 test("pages are ISR cached: second hit is a cache hit", async () => {
-  const first = await fetch(BASE + "/about");
+  const path = "/about?features=isr-check";
+  const first = await fetch(BASE + path);
   const firstCache = first.headers.get("x-cache");
   const firstRenders = (await (await fetch(BASE + "/api/metrics")).json()).renderer.renders;
 
-  const second = await fetch(BASE + "/about");
+  const second = await fetch(BASE + path);
   const secondCache = second.headers.get("x-cache");
-  const after = await (await fetch(BASE + "/api/metrics")).json();
+  const after = (await (await fetch(BASE + "/api/metrics")).json());
 
   assert.match(firstCache ?? "", /^(miss|fresh|stale)$/);
   assert.equal(secondCache, "fresh");
@@ -94,8 +98,7 @@ test("brand assets are served without rendering", async () => {
   const assets = [
     ["/favicon.ico", "image/x-icon"],
     ["/apple-touch-icon.png", "image/png"],
-    ["/icon.svg", "image/svg+xml"],
-    ["/logo.svg", "image/svg+xml"],
+    ["/r4-logo.png", "image/png"],
   ];
 
   for (const [path, type] of assets) {
@@ -111,6 +114,31 @@ test("brand assets are served without rendering", async () => {
   }
 
   assert.equal(await renders(), before);
+});
+
+test("the theme script is an early, self-hosted script and the official logo replaces old marks", async () => {
+  const response = await fetch(BASE + "/theme.js");
+  const body = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /^text\/javascript/);
+  assert.match(body, /document\.startViewTransition/);
+  assert.match(body, /prefers-color-scheme: dark/);
+  assert.match(body, /localStorage/);
+
+  const html = await (await fetch(BASE + "/")).text();
+  const themeScript = html.indexOf('<script src="/theme.js"></script>');
+  const stylesheet = html.indexOf('<link rel="stylesheet"');
+
+  assert.ok(themeScript > -1, "the theme script is present");
+  assert.ok(stylesheet > -1 && themeScript > stylesheet, "the theme script follows the stylesheets");
+  assert.ok(themeScript < html.indexOf('<script type="module"'), "the theme script runs before the router");
+  assert.match(html, /data-theme-toggle=""/);
+  assert.match(html, /src="\/r4-logo\.png"/);
+
+  for (const path of ["/icon.svg", "/logo.svg"]) {
+    assert.equal((await fetch(BASE + path)).status, 404, path + " is gone");
+  }
 });
 
 test("the import map is fingerprinted and maps bare React", async () => {
@@ -221,15 +249,23 @@ test("the stream route forwards the V8 render stream", async () => {
   assert.match(body, /streamed from React through V8/);
 });
 
-test("the html assigns a stable root and hydratable islands", async () => {
+test("the document shell wires metadata, versioned assets, and no islands on home", async () => {
   const html = await (await fetch(BASE + "/")).text();
 
-  assert.match(html, /<div data-r4-root=""/);
-  assert.match(html, /<link rel="icon" href="\/icon\.svg" type="image\/svg\+xml"\/>/);
-  assert.match(html, /<a class="brand" href="\/"/);
-  assert.match(html, /<img src="\/logo\.svg" alt="R4 \+ React"/);
-  assert.match(html, /data-island="counter" data-props="\{&quot;start&quot;:0\}"/);
+  assert.match(html, /<div data-r4-root="">/);
+  assert.match(html, /<meta name="color-scheme" content="light dark"\/>/);
+  assert.match(html, /<script src="\/theme\.js"><\/script>/);
+  assert.match(html, /<meta name="description" content="[^"]+"/);
+  assert.match(html, /aria-label="r4 home"/);
+  assert.match(html, /class="brand"/);
+  assert.match(html, /src="\/r4-logo\.png"/);
+  assert.match(html, /data-theme-toggle=""/);
+  assert.doesNotMatch(html, /icon\.svg|logo\.svg|R4 \+ React/);
   assert.match(html, /<script type="importmap">/);
+  assert.match(html, /<main class="site-main" id="main">/);
+  assert.match(html, /class="site-footer"/);
+  assert.doesNotMatch(html, /data-island="[^"]+"/);
+  assert.doesNotMatch(html, /<link rel="modulepreload"/);
 
   const router =
     /<script type="module" src="\/__r4\/router\.[0-9a-f]{16}\.js"[^>]*>/.exec(html)?.[0];

@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 
-import { rpc } from "../rpc.js";
-
 type Health = {
   status: string;
   version: string;
@@ -17,17 +15,15 @@ export default function Bff() {
   const [health, setHealth] = useState<Health | null>(null);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [greeting, setGreeting] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
 
     async function load() {
       try {
-        const [healthResponse, metricsResponse, greetResult] = await Promise.all([
+        const [healthResponse, metricsResponse] = await Promise.all([
           fetch("/api/health"),
           fetch("/api/metrics"),
-          rpc.bff.greet({ name: "browser" }),
         ]);
 
         if (!healthResponse.ok || !metricsResponse.ok) {
@@ -45,10 +41,6 @@ export default function Bff() {
 
         setHealth(nextHealth as Health);
         setMetrics(nextMetrics as Metrics);
-
-        if (greetResult.ok) {
-          setGreeting(greetResult.data.message);
-        }
       } catch (caught) {
         if (active) {
           setError(caught instanceof Error ? caught.message : String(caught));
@@ -64,19 +56,51 @@ export default function Bff() {
   }, []);
 
   if (error) {
-    return <p>Native API unavailable ({error}).</p>;
+    return (
+      <p className="api-state api-state--error" role="alert">
+        Native API unavailable ({error}). Start the app and refresh.
+      </p>
+    );
   }
 
   if (!health || !metrics) {
-    return <p>Checking the native API…</p>;
+    return <p className="api-state">Checking native Axum endpoints…</p>;
   }
 
   return (
-    <p data-vrt-mask="">
-      <code>/api/health</code> {health.status} · v{health.version} · up{" "}
-      {health.uptimeSeconds}s · {metrics.renderer.renders} renders · cache{" "}
-      {metrics.cache.hits} hits / {metrics.cache.misses} misses
-      {greeting ? <> · {greeting}</> : null}
-    </p>
+    <div className="api-panel" data-vrt-mask="">
+      <div className="api-panel__row">
+        <div>
+          <code className="api-panel__path">GET /api/health</code>
+          <p className="api-panel__desc">Native Axum handler — no V8, no renderer.</p>
+        </div>
+        <span className="api-panel__status">
+          <span aria-hidden="true" className="api-panel__dot" />
+          {health.status}
+        </span>
+      </div>
+      <dl className="api-panel__stats">
+        <div>
+          <dt>app version</dt>
+          <dd>v{health.version}</dd>
+        </div>
+        <div>
+          <dt>uptime</dt>
+          <dd>{health.uptimeSeconds}s</dd>
+        </div>
+        <div>
+          <dt>renders</dt>
+          <dd>{metrics.renderer.renders}</dd>
+        </div>
+        <div>
+          <dt>cache hits</dt>
+          <dd>{metrics.cache.hits}</dd>
+        </div>
+      </dl>
+      <p className="api-panel__note">
+        The island called <code>/api/health</code> and <code>/api/metrics</code> after hydration.
+        Their counters are live.
+      </p>
+    </div>
   );
 }
